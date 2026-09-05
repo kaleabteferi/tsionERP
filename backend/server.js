@@ -1,30 +1,37 @@
 require('dotenv').config();
-const express   = require('express');
-const cors      = require('cors');
-const helmet    = require('helmet');
-const morgan    = require('morgan');
-const path      = require('path');
-const fs        = require('fs');
+const express      = require('express');
+const cors         = require('cors');
+const helmet       = require('helmet');
+const morgan       = require('morgan');
+const path         = require('path');
+const fs           = require('fs');
+const cookieParser = require('cookie-parser');
+const { requireAuth } = require('./lib/auth');
 
 const app = express();
 
 // ── Middleware ───────────────────────────────
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000' }));
+app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000', credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 app.use(morgan('dev'));
 
-// Serve generated PDFs statically
-app.use('/pdfs', express.static(path.join(__dirname, 'generated_pdfs')));
-if (!fs.existsSync(path.join(__dirname, 'generated_pdfs'))) {
-  fs.mkdirSync(path.join(__dirname, 'generated_pdfs'), { recursive: true });
-}
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 if (!fs.existsSync(path.join(__dirname, 'uploads'))) {
   fs.mkdirSync(path.join(__dirname, 'uploads'), { recursive: true });
 }
 
-// ── Routes ───────────────────────────────────
+// ── Public routes ─────────────────────────────
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', time: new Date().toISOString(), service: 'Tsion ERP API' });
+});
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/meta', require('./routes/meta')); // company/branding info, needed on the login screen too
+
+// ── Everything below this line requires a logged-in session ──
+app.use('/api', requireAuth);
+
 app.use('/api/supermarkets', require('./routes/supermarkets'));
 app.use('/api/inventory',    require('./routes/inventory'));
 app.use('/api/deliveries',   require('./routes/deliveries'));
@@ -32,30 +39,44 @@ app.use('/api/payments',     require('./routes/payments'));
 app.use('/api/reports',      require('./routes/reports'));
 app.use('/api/pdf',          require('./routes/pdf'));
 app.use('/api/export',       require('./routes/export'));
-app.use('/api/meta',         require('./routes/meta'));
 app.use('/api/uploads',      require('./routes/uploads'));
 
-// ── Health check ─────────────────────────────
-app.get('/', (req, res) => {
-  const appHtml = path.join(__dirname, '..', 'tsion_erp_v2_full.html');
-  if (fs.existsSync(appHtml)) {
-    return res.sendFile(appHtml);
-  }
-  res.json({
-    message: 'Tsion ERP API is running',
-    health: '/api/health'
-  });
+// ── Frontend (production build) ──────────────
+// The React/Vite app lives in frontend/dist once built. Serve its static
+// assets, then fall back to index.html for any non-API route so client-side
+// routing (e.g. a hard refresh on /supermarkets/:id) resolves correctly.
+// Registered after every /api/* route above, and explicitly excludes /api
+// paths, so an unmatched API route still 404s as JSON instead of getting
+// swallowed by the SPA fallback.
+const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
+app.use(express.static(frontendDist));
+
+app.get(/^(?!\/api\/).*/, (req, res, next) => {
+  const indexHtml = path.join(frontendDist, 'index.html');
+  if (fs.existsSync(indexHtml)) return res.sendFile(indexHtml);
+  next();
 });
 
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', time: new Date().toISOString(), service: 'Tsion ERP API' });
+app.get('/', (req, res) => {
+  res.json({ message: 'Tsion ERP API is running (frontend build not found)', health: '/api/health' });
 });
 
 // ── Error handler ────────────────────────────
+// Maps raw Postgres constraint-violation error codes to clean 400/409
+// responses instead of leaking internal SQL error text to the client.
+const PG_ERROR_STATUS = {
+  '23503': { status: 409, message: 'This record is referenced by other data and cannot be modified.' }, // foreign_key_violation
+  '23505': { status: 409, message: 'A record with this value already exists.' },                        // unique_violation
+  '23514': { status: 400, message: 'This value is not allowed.' },                                       // check_violation
+};
+
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  res.status(err.status || 500).json({
-    error: err.message || 'Internal server error',
+  const pgMapping = PG_ERROR_STATUS[err.code];
+  const status = pgMapping?.status || err.status || 500;
+  const message = pgMapping?.message || err.message || 'Internal server error';
+  res.status(status).json({
+    error: message,
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
   });
 });

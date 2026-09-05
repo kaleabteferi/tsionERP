@@ -1,8 +1,9 @@
 const router      = require('express').Router();
+const fs          = require('fs');
+const path        = require('path');
 const db          = require('../db');
 const PDFDocument = require('pdfkit');
 const COMPANY     = require('../config/company');
-const { saveBuffer } = require('../lib/fileStore');
 
 const RED   = '#8B1A1A';
 const RED2  = '#A52020';
@@ -44,8 +45,10 @@ function streamToBuffer(doc) {
   });
 }
 
-async function persistAndSend(res, name, buffer, contentType) {
-  await saveBuffer(`generated_pdfs/${name}`, buffer, contentType);
+// Streams the generated PDF straight to the response. Nothing in this app
+// ever reads a persisted copy back, so there's no reason to also write it
+// to disk/S3 — that only accumulated unbounded, unused storage.
+function persistAndSend(res, name, buffer, contentType) {
   res.setHeader('Content-Type', contentType);
   res.setHeader('Content-Disposition', `attachment; filename="${name.replace(/"/g, '')}"`);
   res.setHeader('Content-Length', String(buffer.length));
@@ -79,6 +82,22 @@ function drawFooter(doc) {
            40, fy + 8, { width: W - 80, align: 'center', lineBreak: false });
   doc.text('This is a computer-generated document.',
            40, fy + 21, { width: W - 80, align: 'center', lineBreak: false });
+}
+
+function drawCompanyStamp(doc, x, y, width = 150) {
+  const stampPath = path.join(__dirname, '../../assets/company-stamp.png');
+  if (!fs.existsSync(stampPath)) return false;
+
+  try {
+    doc.image(stampPath, x, y, {
+      fit: [width, width],
+      align: 'center',
+      valign: 'center'
+    });
+    return true;
+  } catch (err) {
+    return false;
+  }
 }
 
 // Section label — tinted bar with red title; returns next y
@@ -492,7 +511,8 @@ router.get('/sales-receipt-attachment/:deliveryId', async (req, res, next) => {
 // ─────────────────────────────────────────────────────────────────
 router.post('/price-change-letter', async (req, res, next) => {
   try {
-    const { new_price, effective_date, message_body, supermarket_ids } = req.body;
+    const { new_price, old_price, effective_date, message_body, supermarket_ids, include_stamp } = req.body;
+    const includeStamp = include_stamp !== false; // default on
     if (!new_price || !effective_date)
       return res.status(400).json({ error: 'new_price and effective_date are required' });
 
@@ -503,8 +523,16 @@ router.post('/price-change-letter', async (req, res, next) => {
       smP = [supermarket_ids];
     }
     const { rows: sms } = await db.query(smQ, smP);
-    const { rows: [opr] } = await db.query(`SELECT price_per_kg FROM pricing ORDER BY effective_date DESC LIMIT 1`);
-    const oldPrice = parseFloat(opr?.price_per_kg || 0);
+
+    // Respect the exact previous price supplied by the UI, and only fall back
+    // to the latest recorded ledger price if the field is not provided.
+    let oldPrice;
+    if (old_price !== undefined && old_price !== null && old_price !== '') {
+      oldPrice = parseFloat(old_price);
+    } else {
+      const { rows: [opr] } = await db.query(`SELECT price_per_kg FROM pricing ORDER BY effective_date DESC LIMIT 1`);
+      oldPrice = parseFloat(opr?.price_per_kg || 0);
+    }
     const newPrice = parseFloat(new_price);
 
     const doc    = new PDFDocument({ size: 'A4', margin: 0, bufferPages: true });
@@ -565,7 +593,7 @@ router.post('/price-change-letter', async (req, res, next) => {
 
       let py = y + 27;
       doc.fillColor(LIGHT).font('Helvetica').fontSize(9)
-         .text('Current price per KG:', 80, py, { lineBreak: false });
+         .text('Previous price per KG:', 80, py, { lineBreak: false });
       doc.fillColor(DARK).font('Helvetica').fontSize(9)
          .text(birr(oldPrice), W - 140, py, { width: 80, align: 'right', lineBreak: false }); py += 16;
 
@@ -583,9 +611,14 @@ router.post('/price-change-letter', async (req, res, next) => {
       doc.fillColor(DARK).font('Helvetica').fontSize(10)
          .text('Thank you for your understanding and continued partnership.', 60, y, { width: W - 120 });
       y = doc.y + 14;
-      doc.text('Sincerely,', 60, y); y += 38;
-      doc.moveTo(60, y).lineTo(220, y).strokeColor(DARK).lineWidth(0.5).stroke(); y += 5;
-      doc.fillColor(DARK).font('Helvetica-Bold').fontSize(10).text(COMPANY.name, 60, y); y += 14;
+      doc.text('Sincerely,', 60, y); y += 24;
+      const signatureY = y;
+      const stampSize = 216; // 2x the original 108pt
+      const stampX = W - 60 - stampSize;
+      const stampY = Math.min(signatureY - 8, doc.page.height - 60 - stampSize);
+      if (includeStamp) drawCompanyStamp(doc, stampX, stampY, stampSize);
+      doc.moveTo(60, signatureY + 28).lineTo(220, signatureY + 28).strokeColor(DARK).lineWidth(0.5).stroke();
+      doc.fillColor(DARK).font('Helvetica-Bold').fontSize(10).text(COMPANY.name, 60, signatureY + 36); y += 52;
       doc.fillColor(LIGHT).font('Helvetica').fontSize(8.5).text('Authorized Signatory', 60, y);
 
       drawFooter(doc);

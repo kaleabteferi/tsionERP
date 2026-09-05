@@ -1,0 +1,498 @@
+{
+  "inv": {
+    "received": 2845,
+    "stock": 2315,
+    "txns": [
+      {
+        "type": "stock_out",
+        "id": "INV-1783003196714",
+        "createdAt": "2026-07-02T14:39:56.714Z",
+        "qty": 30,
+        "date": "2026-07-02",
+        "note": "Delivery FS-0009"
+      },
+      {
+        "note": "Delivery FS-0008",
+        "qty": 30,
+        "type": "stock_out",
+        "createdAt": "2026-07-02T14:39:55.515Z",
+        "date": "2026-07-02",
+        "id": "INV-1783003195515"
+      },
+      {
+        "type": "stock_out",
+        "qty": 30,
+        "date": "2026-07-02",
+        "note": "Delivery FS-0007",
+        "createdAt": "2026-07-02T14:39:03.042Z",
+        "id": "INV-1783003143042"
+      },
+      {
+        "id": "INV-1778755620800",
+        "createdAt": "2026-05-14T10:47:00.800Z",
+        "note": "Delivery FS-0006",
+        "date": "2026-05-14",
+        "type": "stock_out",
+        "qty": 70
+      },
+      {
+        "date": "2026-05-12",
+        "id": "INV-1778581277287",
+        "type": "stock_in",
+        "note": "",
+        "qty": 205,
+        "createdAt": "2026-05-12T10:21:17.287Z"
+      },
+      {
+        "createdAt": "2026-05-12T10:21:12.663Z",
+        "date": "2026-05-12",
+        "type": "stock_in",
+        "id": "INV-1778581272663",
+        "note": "",
+        "qty": 205
+      },
+      {
+        "note": "",
+        "id": "INV-1778581272435",
+        "qty": 205,
+        "type": "stock_in",
+        "createdAt": "2026-05-12T10:21:12.435Z",
+        "date": "2026-05-12"
+      },
+      {
+        "qty": 205,
+        "type": "stock_in",
+        "date": "2026-05-12",
+        "note": "",
+        "id": "INV-1778581270843",
+        "createdAt": "2026-05-12T10:21:10.843Z"
+      },
+      {
+        "date": "2026-05-12",
+        "type": "stock_in",
+        "id": "INV-1778581268872",
+        "note": "",
+        "createdAt": "2026-05-12T10:21:08.872Z",
+        "qty": 205
+      },
+      {
+        "type": "stock_in",
+        "date": "2026-05-12",
+        "id": "INV-1778581265534",
+        "qty": 205,
+        "createdAt": "2026-05-12T10:21:05.534Z",
+        "note": ""
+      },
+      {
+        "date": "2026-05-12",
+        "type": "stock_in",
+        "id": "INV-1778581258644",
+        "createdAt": "2026-05-12T10:20:58.644Z",
+        "note": "",
+        "qty": 205
+      },
+      {
+        "qty": 205,
+        "type": "stock_in",
+        "date": "2026-05-12",
+        "createdAt": "2026-05-12T10:20:58.415Z",
+        "id": "INV-1778581258415",
+        "note": ""
+      },
+      {
+        "qty": 205,
+        "type": "stock_in",
+        "createdAt": "2026-05-12T10:20:58.240Z",
+        "date": "2026-05-12",
+        "id": "INV-1778581258240",
+        "note": ""
+      },
+      {
+        "createdAt": "2026-05-12T10:20:57.465Z",
+        "qty": 205,
+        "note": "",
+        "type": "stock_in",
+        "date": "2026-05-12",
+        "id": "INV-1778581257465"
+      },
+      {
+        "createdAt": "2026-05-12T10:20:53.704Z",
+        "note": "",
+        "qty": 205,
+        "date": "2026-05-12",
+        "id": "INV-1778581253704",
+        "type": "stock_in"
+      },
+      {
+        "note": "",
+        "id": "INV-1778581250277",
+        "qty": 205,
+        "type": "stock_in",
+        "createdAt": "2026-05-12T10:20:50.277Z",
+        "date": "2026-05-12"
+      },
+      {
+        "createdAt": "2026-05-11T13:18:17.286Z",
+        "date": "2026-05-11",
+        "id": "INV-1778505497286",
+        "type": "stock_out",
+        "qty": 100,
+        "note": "Delivery FS-0005"
+      },
+      {
+        "type": "stock_out",
+        "qty": 120,
+        "date": "2026-05-03",
+        "createdAt": "2026-05-03T23:21:26.308Z",
+        "note": "Delivery FS-0004",
+        "id": "INV-1777850486308"
+      },
+      {
+        "note": "Delivery FS-0003",
+        "createdAt": "2026-05-03T23:19:56.926Z",
+        "id": "INV-1777850396926",
+        "qty": 20,
+        "type": "stock_out",
+        "date": "2026-05-03"
+      },
+      {
+        "note": "post deploy qa",
+        "id": "INV-1777850396601",
+        "qty": 45,
+        "createdAt": "2026-05-03T23:19:56.601Z",
+        "type": "stock_in",
+        "date": "2026-05-03"
+      },
+      {
+        "type": "stock_out",
+        "id": "INV-1777850275334",
+        "date": "2026-05-03",
+        "qty": 30,
+        "note": "Delivery FS-0002",
+        "createdAt": "2026-05-03T23:17:55.334Z"
+      },
+      {
+        "date": "2026-05-03",
+        "type": "stock_in",
+        "id": "INV-1777850275014",
+        "createdAt": "2026-05-03T23:17:55.014Z",
+        "note": "Hosted QA stock-in",
+        "qty": 90
+      },
+      {
+        "type": "stock_out",
+        "id": "INV-1777849563170",
+        "date": "2026-05-03",
+        "qty": 100,
+        "note": "Delivery FS-0001",
+        "createdAt": "2026-05-03T23:06:03.170Z"
+      },
+      {
+        "type": "stock_in",
+        "id": "INV-1777849543316",
+        "qty": 250,
+        "date": "2026-05-03",
+        "note": "",
+        "createdAt": "2026-05-03T23:05:43.316Z"
+      }
+    ]
+  },
+  "dels": [
+    {
+      "qty": 30,
+      "notes": "",
+      "smName": "SAFFRON NUTRACUTICAL TRADING PLC ",
+      "createdAt": "2026-07-02T14:39:56.714Z",
+      "fs": "FS-0009",
+      "driver": "Kaleab Teferi ",
+      "id": "del_1783003196714_z9w2s8",
+      "status": "Delivered",
+      "ret": 0,
+      "sold": 30,
+      "smBranch": "Saffron Nutraceutical",
+      "date": "2026-07-02",
+      "smId": "sm_1783003122207_ieqtgj"
+    },
+    {
+      "status": "Delivered",
+      "fs": "FS-0008",
+      "qty": 30,
+      "createdAt": "2026-07-02T14:39:55.515Z",
+      "ret": 0,
+      "sold": 30,
+      "smName": "SAFFRON NUTRACUTICAL TRADING PLC ",
+      "smId": "sm_1783003122207_ieqtgj",
+      "date": "2026-07-02",
+      "smBranch": "Saffron Nutraceutical",
+      "notes": "",
+      "id": "del_1783003195515_ztxktg",
+      "driver": "Kaleab Teferi "
+    },
+    {
+      "date": "2026-07-02",
+      "smId": "sm_1783003122207_ieqtgj",
+      "smName": "Saffron Nutraceutical ",
+      "sold": 30,
+      "qty": 30,
+      "fs": "FS-0007",
+      "notes": "",
+      "driver": "Kaleab Teferi",
+      "smBranch": "Saffron Nutraceutical",
+      "status": "Delivered",
+      "id": "del_1783003143042_bgpel8",
+      "createdAt": "2026-07-02T14:39:03.042Z",
+      "ret": 0
+    },
+    {
+      "ret": 0,
+      "notes": "",
+      "sold": 70,
+      "smId": "sm_1778325425943_6ecu23",
+      "date": "2026-05-14",
+      "createdAt": "2026-05-14T10:47:00.799Z",
+      "fs": "FS-0006",
+      "driver": "Kaleab Teferi ",
+      "smName": "FRIENDSHIP HYPERMARKET",
+      "qty": 70,
+      "id": "del_1778755620799_n32o8y",
+      "status": "Delivered",
+      "smBranch": "Friendship Hypermarket (CMC)"
+    },
+    {
+      "status": "Delivered",
+      "smBranch": "",
+      "qty": 100,
+      "createdAt": "2026-05-11T13:18:17.286Z",
+      "notes": "",
+      "fs": "FS-0005",
+      "sold": 100,
+      "id": "del_1778505497286_1zjdb7",
+      "smName": "ALL-MART SUPERMARKET",
+      "ret": 0,
+      "smId": "sm_1778325482264_btqh8w",
+      "date": "2026-05-11",
+      "driver": "Kaleab Teferi "
+    },
+    {
+      "smName": "ASCHALEW BELAY ",
+      "qty": 120,
+      "driver": "Kaleab Teferi",
+      "id": "del_1777850486308_ri2oz5",
+      "smBranch": "Bambis Supermarket (Bambis)",
+      "createdAt": "2026-05-03T23:21:26.308Z",
+      "ret": 0,
+      "fs": "FS-0004",
+      "notes": "",
+      "status": "Delivered",
+      "sold": 120,
+      "date": "2026-05-03",
+      "smId": "sm_1777849518504_prqt1y"
+    },
+    {
+      "date": "2026-05-03",
+      "smId": "sm_1777850395776_y612ki",
+      "status": "Delivered",
+      "fs": "FS-0003",
+      "sold": 20,
+      "createdAt": "2026-05-03T23:19:56.925Z",
+      "ret": 0,
+      "smName": "Hosted PostDeploy QA",
+      "driver": "",
+      "notes": "",
+      "smBranch": "QA",
+      "qty": 20,
+      "id": "del_1777850396925_hdpyas"
+    },
+    {
+      "notes": "",
+      "id": "del_1777850275333_hb2re8",
+      "qty": 30,
+      "status": "Delivered",
+      "createdAt": "2026-05-03T23:17:55.333Z",
+      "fs": "FS-0002",
+      "driver": "",
+      "smBranch": "Cloud Branch",
+      "date": "2026-05-03",
+      "smId": "sm_1777850273525_ylndus",
+      "ret": 0,
+      "smName": "Hosted QA Supermarket",
+      "sold": 0
+    },
+    {
+      "status": "Delivered",
+      "createdAt": "2026-05-03T23:06:03.170Z",
+      "id": "del_1777849563170_1m1fq5",
+      "smBranch": "Bambis Supermarket (Bambis)",
+      "qty": 100,
+      "date": "2026-05-03",
+      "smId": "sm_1777849518504_prqt1y",
+      "sold": 0,
+      "notes": "",
+      "smName": "ASCHALEW BELAY ",
+      "driver": "Kaleab Teferi",
+      "fs": "FS-0001",
+      "ret": 0
+    }
+  ],
+  "pays": [
+    {
+      "date": "2026-05-03",
+      "method": "Cheque",
+      "smId": "sm_1777849518504_prqt1y",
+      "ref": "PAY-002",
+      "id": "pay_1777850558010_d9nl7x",
+      "createdAt": "2026-05-03T23:22:38.010Z",
+      "amount": 6000,
+      "smName": "ASCHALEW BELAY "
+    },
+    {
+      "smName": "Hosted PostDeploy QA",
+      "ref": "PAY-001",
+      "amount": 100,
+      "date": "2026-05-03",
+      "id": "pay_1777850397468_oilhb0",
+      "smId": "sm_1777850395776_y612ki",
+      "method": "Cash",
+      "createdAt": "2026-05-03T23:19:57.468Z"
+    }
+  ],
+  "pos": [
+    {
+      "ref": "PO-001",
+      "supplier": "Selam Grain Supplier",
+      "unitPrice": 78,
+      "notes": "Rush order for low warehouse stock",
+      "createdAt": "2026-05-03T23:31:46.434Z",
+      "expectedDate": "2026-05-01",
+      "id": "PO001",
+      "status": "Received",
+      "qty": 600
+    },
+    {
+      "createdAt": "2026-05-03T23:31:46.434Z",
+      "id": "PO002",
+      "ref": "PO-002",
+      "qty": 450,
+      "status": "Received",
+      "supplier": "Abay Agro PLC",
+      "notes": "Secondary buffer order",
+      "unitPrice": 80,
+      "expectedDate": "2026-05-18"
+    }
+  ],
+  "updatedAt": "2026-07-02T14:39:57.387Z",
+  "company": {
+    "tagline": "100% Natural · Healthy · Gluten Free · Made in Ethiopia",
+    "name": "Tsion Parboiled Brown Rice",
+    "phone": "+251 94 413 5444",
+    "address": "Addis Ababa, Ethiopia",
+    "tin": ""
+  },
+  "sms": [
+    {
+      "name": "SAFFRON NUTRACUTICAL TRADING PLC ",
+      "email": "",
+      "contact": "Dr. Zawya",
+      "creditLimit": 10000,
+      "lat": 9.0191,
+      "createdAt": "2026-07-02T14:38:42.207Z",
+      "lng": 38.7503,
+      "address": "2Q28+MX Addis Ababa",
+      "outstanding": 36000,
+      "status": "Active",
+      "branch": "Saffron Nutraceutical",
+      "code": "SM005",
+      "id": "sm_1783003122207_ieqtgj",
+      "phone": "+251 91 387 2781",
+      "tin": "0090056710",
+      "terms": "Consignment"
+    },
+    {
+      "code": "SM004",
+      "email": "",
+      "lng": null,
+      "createdAt": "2026-05-09T11:19:09.312Z",
+      "creditLimit": 20000,
+      "lat": null,
+      "id": "sm_1778325549312_mxtnkx",
+      "address": "Lebu, Addis Ababa, Ethiopia",
+      "tin": "0051046817",
+      "name": "GARALASAR TRADING PLC",
+      "outstanding": 0,
+      "phone": "",
+      "branch": "GARA MART",
+      "terms": "Consignment",
+      "status": "Active",
+      "contact": ""
+    },
+    {
+      "createdAt": "2026-05-09T11:18:02.264Z",
+      "creditLimit": 20000,
+      "status": "Active",
+      "branch": "",
+      "id": "sm_1778325482264_btqh8w",
+      "code": "SM003",
+      "email": "",
+      "tin": "0000014115",
+      "terms": "Consignment",
+      "outstanding": 30435.000000000004,
+      "address": "",
+      "lat": null,
+      "phone": "",
+      "contact": "",
+      "name": "ALL-MART SUPERMARKET",
+      "lng": null
+    },
+    {
+      "code": "SM002",
+      "id": "sm_1778325425943_6ecu23",
+      "email": "",
+      "lng": null,
+      "address": "",
+      "outstanding": 21304.5,
+      "contact": "",
+      "lat": null,
+      "createdAt": "2026-05-09T11:17:05.943Z",
+      "branch": "Friendship Hypermarket (CMC)",
+      "name": "FRIENDSHIP HYPERMARKET",
+      "status": "Active",
+      "tin": "0000049508",
+      "creditLimit": 30000,
+      "phone": "",
+      "terms": "Consignment"
+    },
+    {
+      "email": "",
+      "name": "ASCHALEW BELAY ",
+      "tin": "0003169685",
+      "creditLimit": 30000,
+      "createdAt": "2026-05-03T23:05:18.504Z",
+      "id": "sm_1777849518504_prqt1y",
+      "lat": null,
+      "contact": "",
+      "code": "SM001",
+      "lng": null,
+      "phone": "",
+      "address": "Addis Ababa, Ethiopia",
+      "outstanding": 30522,
+      "status": "Active",
+      "branch": "Bambis Supermarket (Bambis)",
+      "terms": "Consignment"
+    }
+  ],
+  "price": {
+    "perKg": 400,
+    "history": [
+      {
+        "date": "2026-05-14",
+        "p": 400,
+        "notes": ""
+      },
+      {
+        "p": 304.35,
+        "date": "2026-05-03",
+        "notes": ""
+      }
+    ]
+  }
+}

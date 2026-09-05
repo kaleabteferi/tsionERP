@@ -1,5 +1,11 @@
 const router = require('express').Router();
+const { body } = require('express-validator');
 const db     = require('../db');
+const { todayEAT } = require('../lib/date');
+const { handleValidation } = require('../lib/validate');
+
+const stockInValidation = [body('qty').isFloat({ gt: 0 }).withMessage('Invalid quantity')];
+const priceValidation = [body('price_per_kg').isFloat({ gt: 0 }).withMessage('Invalid price')];
 
 // GET warehouse stock summary
 router.get('/summary', async (req, res, next) => {
@@ -26,28 +32,29 @@ router.get('/transactions', async (req, res, next) => {
 });
 
 // POST stock in
-router.post('/stock-in', async (req, res, next) => {
+router.post('/stock-in', stockInValidation, handleValidation, async (req, res, next) => {
+  const { qty, note, transaction_date } = req.body;
+
   const client = await db.getClient();
   try {
     await client.query('BEGIN');
-    const { qty, note, transaction_date } = req.body;
-    if (!qty || qty <= 0) return res.status(400).json({ error: 'Invalid quantity' });
 
     const ref = 'INV-' + Date.now();
     await client.query(`
       INSERT INTO inventory_transactions (ref, type, qty, note, transaction_date)
       VALUES ($1, 'stock_in', $2, $3, $4)
-    `, [ref, qty, note || '', transaction_date || new Date().toISOString().slice(0,10)]);
+    `, [ref, qty, note || '', transaction_date || todayEAT()]);
 
     await client.query(`
       UPDATE warehouse_stock SET
         current_qty = current_qty + $1,
         total_received = total_received + $1,
         updated_at = NOW()
+      WHERE singleton = TRUE
     `, [qty]);
 
     await client.query('COMMIT');
-    const { rows: [stock] } = await client.query(`SELECT * FROM warehouse_stock LIMIT 1`);
+    const { rows: [stock] } = await client.query(`SELECT * FROM warehouse_stock WHERE singleton = TRUE`);
     res.status(201).json({ success: true, ref, stock });
   } catch (err) {
     await client.query('ROLLBACK');
@@ -64,14 +71,13 @@ router.get('/price', async (req, res, next) => {
 });
 
 // POST update price
-router.post('/price', async (req, res, next) => {
+router.post('/price', priceValidation, handleValidation, async (req, res, next) => {
   try {
     const { price_per_kg, effective_date, notes } = req.body;
-    if (!price_per_kg || price_per_kg <= 0) return res.status(400).json({ error: 'Invalid price' });
     const { rows } = await db.query(`
       INSERT INTO pricing (price_per_kg, effective_date, notes)
       VALUES ($1, $2, $3) RETURNING *
-    `, [price_per_kg, effective_date || new Date().toISOString().slice(0,10), notes || '']);
+    `, [price_per_kg, effective_date || todayEAT(), notes || '']);
     res.status(201).json(rows[0]);
   } catch (err) { next(err); }
 });

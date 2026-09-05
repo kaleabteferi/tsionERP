@@ -5,7 +5,13 @@ This repo is ready for practical deployment paths:
 1. Render + Render Postgres + Cloudflare R2
 2. Railway + Railway Postgres + AWS S3
 3. Oracle Cloud Free Tier VM + Docker Compose
-4. Firebase Hosting only (local browser data mode)
+4. Firebase Hosting for the frontend (pointed at one of the backends above)
+
+All three backend options (Render, Railway, Oracle) now build **both**
+`frontend/` and `backend/` and serve the app from one Node process at one
+URL — the frontend is no longer a separate static file. `JWT_SECRET` is
+required everywhere now (session auth); `GOOGLE_MAPS_API_KEY` is no longer
+used (Maps runs on Leaflet + OpenStreetMap, no key needed).
 
 ## Option 1: Render + R2
 
@@ -15,7 +21,7 @@ Files to use:
 
 Steps:
 1. Push this repo to GitHub.
-2. In Render, create a new Blueprint deployment from the repo.
+2. In Render, create a new Blueprint deployment from the repo. `render.yaml` already builds the frontend and backend together and auto-generates `JWT_SECRET`.
 3. Render will create:
    - one Node web service
    - one PostgreSQL database
@@ -25,8 +31,9 @@ Steps:
 7. Open the Render shell for the web service and run:
    - cd /opt/render/project/src/backend
    - node db/setup.js
+   - node db/createUser.js you@company.com "a-strong-password" "Your Name"  (creates your login)
 8. Open https://your-app.onrender.com/api/health and confirm it returns status ok.
-9. Open the app URL and add your first real data.
+9. Open the app URL, log in, and add your first real data.
 
 Recommended Render values:
 - FILE_STORAGE_DRIVER=s3
@@ -44,14 +51,15 @@ Steps:
 1. Push this repo to GitHub.
 2. In Railway, create a new project from the repo.
 3. Add a PostgreSQL service.
-4. Railway will build the app using railway.json.
-5. In the app service variables, fill the values from backend/.env.railway-s3.example.
+4. Railway will build the app using railway.json (builds frontend + backend together).
+5. In the app service variables, fill the values from backend/.env.railway-s3.example, and set a `JWT_SECRET` (any long random string — Railway doesn't auto-generate one the way Render does).
 6. Create an S3 bucket and IAM credentials with access only to that bucket.
 7. In the Railway app shell, run:
    - cd /app/backend
    - node db/setup.js
+   - node db/createUser.js you@company.com "a-strong-password" "Your Name"
 8. Open https://your-app.up.railway.app/api/health and confirm it returns status ok.
-9. Open the app URL and add your first real data.
+9. Open the app URL, log in, and add your first real data.
 
 Recommended Railway values:
 - FILE_STORAGE_DRIVER=s3
@@ -137,7 +145,7 @@ nano backend/.env
 At minimum set:
 - `DB_PASSWORD`
 - `FRONTEND_URL=http://YOUR_ORACLE_PUBLIC_IP:3001`
-- `GOOGLE_MAPS_API_KEY`
+- `JWT_SECRET` — generate with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
 - company info values
 
 Keep these values for Oracle local hosting:
@@ -161,6 +169,7 @@ This starts:
 
 ```bash
 docker compose exec app node backend/db/setup.js
+docker compose exec app node backend/db/createUser.js you@company.com "a-strong-password" "Your Name"
 ```
 
 ### Step 9: Verify the Deployment
@@ -213,63 +222,73 @@ docker compose restart app
 2. Docker volumes keep your database and uploaded/generated files across restarts.
 3. This is a better free fit for this app than static hosts because the backend and database stay together.
 
-## Option 4: Firebase Hosting only
+## Option 4: Firebase Hosting (static frontend, pointed at a real backend)
+
+Firebase Hosting only serves static files — there's no backend-less mode
+anymore. The app always requires a real Postgres-backed API (Option 1, 2,
+or 3) to be live somewhere first; Firebase Hosting just serves the built
+frontend and talks to that API over the network.
 
 Key files:
+- `firebase.json` — `public` is `frontend/dist`
+- `.firebaserc` — set to your Firebase project id
 
-- `firebase.json`
-- `.firebaserc.example`
-- `index.html`
-- `tsion_erp_v2_full.html`
-
-Behavior in this mode:
-
-- The app runs without backend services.
-- Data is stored in the browser localStorage for each device/browser.
-- PDF/export/upload endpoints are disabled and show a clear message in the UI.
-
-Deploy commands:
+Because this build isn't served from the same origin as the API, it needs
+its **own** build with the API's real public URL baked in at build time —
+the default `/api` relative path (used by Render/Railway/Oracle, which
+serve frontend and backend together) won't work here.
 
 ```bash
+cd frontend
+VITE_API_BASE_URL=https://your-backend-host/api npm run build
+cd ..
 firebase use <your-project-id>
 firebase deploy --only hosting
 ```
 
+On Windows in Git Bash specifically, setting `VITE_API_BASE_URL` inline
+like above can get mangled into a Windows path by Git Bash's automatic
+path conversion (it starts with `/`). If the deployed app can't reach the
+API, rebuild using a `.env.production.local` file in `frontend/` instead
+of an inline shell variable:
+
+```
+VITE_API_BASE_URL=https://your-backend-host/api
+```
+
+Also update the backend's `FRONTEND_URL` env var (on Render/Railway/Oracle)
+to the Firebase Hosting URL, so CORS allows requests from it.
+
 ## What Must Exist Before Go-Live
 
-1. A configured data backend:
-   - PostgreSQL with schema applied for Node/Express deployments, or
-   - browser localStorage for Firebase Hosting-only deployments.
-2. A configured file backend:
-   - object storage (S3) for backend deployments, or
-   - persistent local disk where applicable.
-3. A Google Maps API key if you want map features enabled.
-4. Real company details in env vars.
+1. PostgreSQL with the schema applied (`node db/setup.js`) — every deployment
+   option needs a real backend now, there's no backend-less mode.
+2. At least one login created (`node db/createUser.js <email> <password> "<name>"`).
+3. `JWT_SECRET` set (Render auto-generates it; set it yourself on Railway/Oracle/anywhere else).
+4. A configured file backend: object storage (S3) for backend deployments, or persistent local disk where applicable.
+5. Real company details in env vars.
+6. If deploying the frontend separately to Firebase Hosting, it was built with `VITE_API_BASE_URL` pointing at the real backend URL (see Option 4).
 
 ## Post-Deploy Smoke Test
 
-For backend deployments, check these routes:
+Check these routes directly:
 - /api/health
-- /api/supermarkets
-- /api/inventory/summary
-- /api/uploads/attachments
+- / (should load the app shell, not JSON)
+- /supermarkets/some-fake-id (hard refresh — should still load the app, not 404, confirming the SPA fallback works)
 
-For Firebase Hosting-only deployments, open the app URL and verify the status chip shows Local.
-
-Then test these actions in the UI:
+Then in the UI:
+- Log in with the account you created
 - Add a supermarket
 - Add stock
 - Create a delivery
 - Record a payment
-
-For backend deployments only, also test:
 - Upload an attachment
 - Generate a receipt PDF
 - Export receivables
 
 ## Important Notes
 
-1. FRONTEND_URL must match the deployed app origin because the backend CORS policy checks it.
+1. FRONTEND_URL must match the deployed frontend's origin because the backend CORS policy checks it — including the Firebase Hosting URL if that's deployed separately from the backend.
 2. If you host on a platform that restarts often, keep FILE_STORAGE_DRIVER=s3.
-3. Do not commit any real .env file or storage credentials.
+3. Do not commit any real .env file, JWT_SECRET, or storage credentials.
 4. If an old password was ever exposed in local files, rotate it before production.

@@ -2,9 +2,12 @@ services:
   - type: web
     name: tsion-erp
     env: node
-    rootDir: backend
-    buildCommand: npm install
-    startCommand: npm start
+    # Build spans both frontend/ and backend/, so this runs from the repo
+    # root rather than using rootDir. Same-origin deploy — the backend
+    # serves the built frontend directly, so VITE_API_BASE_URL defaults to
+    # the relative /api baked in by frontend/.env.production.
+    buildCommand: cd frontend && npm ci && npm run build && cd ../backend && npm ci
+    startCommand: node backend/server.js
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -13,6 +16,8 @@ services:
         value: 3001
       - key: FRONTEND_URL
         sync: false
+      - key: JWT_SECRET
+        generateValue: true
       - key: FILE_STORAGE_DRIVER
         value: s3
       - key: S3_ENDPOINT
@@ -56,8 +61,6 @@ services:
       - key: COMPANY_TIN
         sync: false
       - key: COMPANY_TAGLINE
-        sync: false
-      - key: GOOGLE_MAPS_API_KEY
         sync: false
 
 databases:

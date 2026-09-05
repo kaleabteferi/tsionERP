@@ -1,5 +1,14 @@
 const router = require('express').Router();
+const { body } = require('express-validator');
 const db     = require('../db');
+const { todayEAT } = require('../lib/date');
+const { nextSequence } = require('../lib/idSequence');
+const { handleValidation } = require('../lib/validate');
+
+const paymentValidation = [
+  body('supermarket_id').isUUID().withMessage('supermarket_id must be a valid id'),
+  body('amount').isFloat({ gt: 0 }).withMessage('amount must be a positive number'),
+];
 
 // GET all payments
 router.get('/', async (req, res, next) => {
@@ -19,49 +28,43 @@ router.get('/', async (req, res, next) => {
 });
 
 // POST record payment
-router.post('/', async (req, res, next) => {
+router.post('/', paymentValidation, handleValidation, async (req, res, next) => {
+  const { supermarket_id, amount, payment_date, method, reference_no, notes } = req.body;
+  const amountNum = Number(amount);
+
   const client = await db.getClient();
   try {
     await client.query('BEGIN');
-    const { supermarket_id, amount, payment_date, method, reference_no, notes } = req.body;
-    const amountNum = Number(amount);
-    if (!supermarket_id || !Number.isFinite(amountNum) || amountNum <= 0)
-      return res.status(400).json({ error: 'supermarket_id and amount are required' });
 
     const { rows: [supermarket] } = await client.query(
       `SELECT id, outstanding FROM supermarkets WHERE id = $1 FOR UPDATE`,
       [supermarket_id]
     );
     if (!supermarket) {
-      await client.query('ROLLBACK');
-      return res.status(404).json({ error: 'Supermarket not found' });
+      const err = new Error('Supermarket not found');
+      err.status = 404;
+      throw err;
     }
 
     const outstanding = Number(supermarket.outstanding || 0);
     if (outstanding <= 0) {
-      await client.query('ROLLBACK');
-      return res.status(400).json({ error: 'No outstanding balance for this supermarket' });
+      const err = new Error('No outstanding balance for this supermarket');
+      err.status = 400;
+      throw err;
     }
     if (amountNum > outstanding) {
-      await client.query('ROLLBACK');
-      return res.status(400).json({
-        error: `Payment exceeds outstanding balance (${outstanding.toFixed(2)})`
-      });
+      const err = new Error(`Payment exceeds outstanding balance (${outstanding.toFixed(2)})`);
+      err.status = 400;
+      throw err;
     }
 
-    // Generate ref
-    const { rows: [last] } = await client.query(`
-      SELECT COALESCE(MAX(CAST(REGEXP_REPLACE(ref, '\\D', '', 'g') AS INTEGER)), 0) AS max_num
-      FROM payments
-      WHERE ref ~ '[0-9]'
-    `);
-    const lastNum = Number(last?.max_num || 0);
-    const ref = 'PAY-' + String(lastNum + 1).padStart(3, '0');
+    const refNum = await nextSequence(client, 'payment_ref');
+    const ref = 'PAY-' + String(refNum).padStart(3, '0');
 
     const { rows } = await client.query(`
       INSERT INTO payments (ref, supermarket_id, amount, payment_date, method, reference_no, notes)
       VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *
-    `, [ref, supermarket_id, amountNum, payment_date || new Date().toISOString().slice(0,10), method || 'Bank Transfer', reference_no || null, notes || null]);
+    `, [ref, supermarket_id, amountNum, payment_date || todayEAT(), method || 'Bank Transfer', reference_no || null, notes || null]);
 
     // Reduce outstanding balance
     await client.query(`

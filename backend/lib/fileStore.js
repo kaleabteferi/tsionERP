@@ -153,7 +153,6 @@ async function getFileStream(key) {
 }
 
 function initializeLocalStorage() {
-  ensureLocalDir(getLocalPath('generated_pdfs'));
   ensureLocalDir(getLocalPath(path.join('uploads', 'attachments')));
 }
 

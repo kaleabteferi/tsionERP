@@ -1,5 +1,18 @@
 const router = require('express').Router();
+const { body } = require('express-validator');
 const db     = require('../db');
+const { todayEAT } = require('../lib/date');
+const { nextSequence } = require('../lib/idSequence');
+const { handleValidation } = require('../lib/validate');
+
+const createValidation = [
+  body('supermarket_id').isUUID().withMessage('supermarket_id must be a valid id'),
+  body('qty_delivered').isFloat({ gt: 0 }).withMessage('qty_delivered must be a positive number'),
+];
+const salesValidation = [
+  body('qty_sold').optional({ values: 'falsy' }).isFloat({ min: 0 }).withMessage('qty_sold must be zero or more'),
+  body('qty_returned').optional({ values: 'falsy' }).isFloat({ min: 0 }).withMessage('qty_returned must be zero or more'),
+];
 
 // GET all deliveries (with supermarket name)
 router.get('/', async (req, res, next) => {
@@ -36,24 +49,24 @@ router.get('/:id', async (req, res, next) => {
 });
 
 // POST create delivery
-router.post('/', async (req, res, next) => {
+router.post('/', createValidation, handleValidation, async (req, res, next) => {
+  const { supermarket_id, qty_delivered, delivery_date, driver, notes } = req.body;
+
   const client = await db.getClient();
   try {
     await client.query('BEGIN');
-    const { supermarket_id, qty_delivered, delivery_date, driver, notes } = req.body;
 
-    if (!supermarket_id || !qty_delivered || qty_delivered <= 0)
-      return res.status(400).json({ error: 'supermarket_id and qty_delivered are required' });
+    // Lock the warehouse row before checking stock so a concurrent delivery
+    // can't read the same pre-deduction quantity and also pass the check.
+    const { rows: [stock] } = await client.query(`SELECT current_qty FROM warehouse_stock WHERE singleton = TRUE FOR UPDATE`);
+    if (parseFloat(stock.current_qty) < parseFloat(qty_delivered)) {
+      const err = new Error(`Insufficient warehouse stock. Available: ${stock.current_qty} KG`);
+      err.status = 400;
+      throw err;
+    }
 
-    // Check warehouse stock
-    const { rows: [stock] } = await client.query(`SELECT current_qty FROM warehouse_stock LIMIT 1`);
-    if (parseFloat(stock.current_qty) < parseFloat(qty_delivered))
-      return res.status(400).json({ error: `Insufficient warehouse stock. Available: ${stock.current_qty} KG` });
-
-    // Generate FS number
-    const { rows: [last] } = await client.query(`SELECT fs_number FROM deliveries ORDER BY created_at DESC LIMIT 1`);
-    const lastNum = last ? parseInt(last.fs_number.replace('FS-','')) : 0;
-    const fs_number = 'FS-' + String(lastNum + 1).padStart(4, '0');
+    const fsNum = await nextSequence(client, 'delivery_fs_number');
+    const fs_number = 'FS-' + String(fsNum).padStart(4, '0');
 
     // Lock supermarket and fetch current selling price for consistent receivable posting.
     const { rows: [supermarket] } = await client.query(
@@ -61,17 +74,24 @@ router.post('/', async (req, res, next) => {
       [supermarket_id]
     );
     if (!supermarket) {
-      await client.query('ROLLBACK');
-      return res.status(404).json({ error: 'Supermarket not found' });
+      const err = new Error('Supermarket not found');
+      err.status = 404;
+      throw err;
     }
     const { rows: [price] } = await client.query(`SELECT price_per_kg FROM pricing ORDER BY effective_date DESC LIMIT 1`);
     const pricePerKg = parseFloat(price?.price_per_kg || 85);
+    const effectiveDate = delivery_date || todayEAT();
 
-    // Create delivery
+    // Create delivery. qty_sold starts at 0 — it's a distinct concept from
+    // the receivable below (which IS posted in full immediately, matching
+    // this business's trade-credit terms). qty_sold only rises once real
+    // sales get reported via PATCH /:id/sales, which is what the
+    // "unsold/consignment balance" (qty_delivered - qty_sold - qty_returned)
+    // shown across the app actually means.
     const { rows } = await client.query(`
       INSERT INTO deliveries (fs_number, supermarket_id, qty_delivered, qty_sold, delivery_date, driver, notes, status)
-      VALUES ($1,$2,$3,$3,$4,$5,$6,'Delivered') RETURNING *
-    `, [fs_number, supermarket_id, qty_delivered, delivery_date || new Date().toISOString().slice(0,10), driver || null, notes || null]);
+      VALUES ($1,$2,$3,0,$4,$5,$6,'Delivered') RETURNING *
+    `, [fs_number, supermarket_id, qty_delivered, effectiveDate, driver || null, notes || null]);
 
     // Delivery posted means receivable is created immediately.
     const deliveryRevenue = parseFloat(qty_delivered) * pricePerKg;
@@ -80,20 +100,15 @@ router.post('/', async (req, res, next) => {
       [deliveryRevenue, supermarket_id]
     );
 
-    await client.query(`
-      INSERT INTO sales_reports (delivery_id, supermarket_id, qty_sold, price_per_kg, report_date, notes)
-      VALUES ($1,$2,$3,$4,$5,$6)
-    `, [rows[0].id, supermarket_id, qty_delivered, pricePerKg, delivery_date || new Date().toISOString().slice(0,10), 'Auto-posted on delivery']);
-
     // Deduct from warehouse
     const ref = 'INV-' + Date.now();
     await client.query(`
       INSERT INTO inventory_transactions (ref, type, qty, note, delivery_id, transaction_date)
       VALUES ($1,'stock_out',$2,$3,$4,$5)
-    `, [ref, qty_delivered, `Delivery ${fs_number}`, rows[0].id, delivery_date || new Date().toISOString().slice(0,10)]);
+    `, [ref, qty_delivered, `Delivery ${fs_number}`, rows[0].id, effectiveDate]);
 
     await client.query(`
-      UPDATE warehouse_stock SET current_qty = current_qty - $1, updated_at = NOW()
+      UPDATE warehouse_stock SET current_qty = current_qty - $1, updated_at = NOW() WHERE singleton = TRUE
     `, [qty_delivered]);
 
     await client.query('COMMIT');
@@ -113,19 +128,29 @@ router.post('/', async (req, res, next) => {
 });
 
 // PATCH report sales for a delivery
-router.patch('/:id/sales', async (req, res, next) => {
+router.patch('/:id/sales', salesValidation, handleValidation, async (req, res, next) => {
+  const { qty_sold, qty_returned, notes } = req.body;
+
   const client = await db.getClient();
   try {
     await client.query('BEGIN');
-    const { qty_sold, qty_returned, notes } = req.body;
 
-    // Get delivery + current price
-    const { rows: [d] } = await client.query(`SELECT * FROM deliveries WHERE id = $1`, [req.params.id]);
-    if (!d) return res.status(404).json({ error: 'Delivery not found' });
+    // Lock the delivery row so concurrent sales-report submissions for the
+    // same delivery serialize instead of both computing deltas off the same
+    // stale baseline and double-applying them below.
+    const { rows: [d] } = await client.query(`SELECT * FROM deliveries WHERE id = $1 FOR UPDATE`, [req.params.id]);
+    if (!d) {
+      const err = new Error('Delivery not found');
+      err.status = 404;
+      throw err;
+    }
 
     const total = parseFloat(qty_sold || 0) + parseFloat(qty_returned || 0);
-    if (total > parseFloat(d.qty_delivered))
-      return res.status(400).json({ error: 'Sold + returned cannot exceed delivered quantity' });
+    if (total > parseFloat(d.qty_delivered)) {
+      const err = new Error('Sold + returned cannot exceed delivered quantity');
+      err.status = 400;
+      throw err;
+    }
 
     const { rows: [price] } = await client.query(`SELECT price_per_kg FROM pricing ORDER BY effective_date DESC LIMIT 1`);
     const pricePerKg = parseFloat(price?.price_per_kg || 85);
@@ -139,21 +164,21 @@ router.patch('/:id/sales', async (req, res, next) => {
       WHERE id=$3
     `, [qty_sold || 0, qty_returned || 0, d.id]);
 
-    // Log sales report if new sales
+    // Log sales report if new sales. This does NOT touch outstanding — the
+    // full delivered value was already invoiced at delivery time, so
+    // reporting a sale doesn't create additional debt. It's a pure revenue
+    // ledger (sales_reports.total_value, priced at today's rate) used by
+    // the Reports/Dashboard pages.
     if (additionalSold !== 0) {
       await client.query(`
         INSERT INTO sales_reports (delivery_id, supermarket_id, qty_sold, price_per_kg, report_date, notes)
         VALUES ($1,$2,$3,$4,NOW(),$5)
       `, [d.id, d.supermarket_id, additionalSold, pricePerKg, notes || null]);
-
-      // Update supermarket outstanding balance
-      const revenue = additionalSold * pricePerKg;
-      await client.query(`
-        UPDATE supermarkets SET outstanding = GREATEST(0, outstanding + $1) WHERE id = $2
-      `, [revenue, d.supermarket_id]);
     }
 
-    // Return stock to warehouse if new returns
+    // Return stock to warehouse if new returns. Returned goods are no
+    // longer the supermarket's responsibility, so credit the receivable
+    // back for them — they were billed in full at delivery time.
     if (additionalReturned > 0) {
       const ref = 'RET-' + Date.now();
       await client.query(`
@@ -161,8 +186,12 @@ router.patch('/:id/sales', async (req, res, next) => {
         VALUES ($1,'return',$2,$3,$4,NOW())
       `, [ref, additionalReturned, `Return from delivery ${d.fs_number}`, d.id]);
       await client.query(`
-        UPDATE warehouse_stock SET current_qty = current_qty + $1, updated_at = NOW()
+        UPDATE warehouse_stock SET current_qty = current_qty + $1, updated_at = NOW() WHERE singleton = TRUE
       `, [additionalReturned]);
+      const creditBack = additionalReturned * pricePerKg;
+      await client.query(`
+        UPDATE supermarkets SET outstanding = GREATEST(0, outstanding - $1) WHERE id = $2
+      `, [creditBack, d.supermarket_id]);
     }
 
     await client.query('COMMIT');
@@ -171,6 +200,64 @@ router.patch('/:id/sales', async (req, res, next) => {
       JOIN supermarkets s ON s.id = d.supermarket_id WHERE d.id = $1
     `, [d.id]);
     res.json(updated);
+  } catch (err) {
+    await client.query('ROLLBACK');
+    next(err);
+  } finally { client.release(); }
+});
+
+// DELETE a delivery — for correcting wrong entries, in any state
+// (unreported, partially sold, or fully closed). Fully reverses its effect:
+// - Receivable: the full original charge is reversed for whatever portion
+//   hasn't already been credited back by returns — i.e. (delivered -
+//   returned) at the price effective on the delivery date. Returns already
+//   credited their own amount back at return time, so only the remaining
+//   net charge needs reversing here.
+// - Warehouse stock: only (delivered - returned) is restored, since
+//   qty_returned was already added back to stock when the return itself
+//   was processed — restoring it again here would double-count it.
+// - Any sales_reports rows tied to this delivery are deleted too, which
+//   does reduce historical revenue totals for that period. That's the
+//   intended effect of a true delete, as opposed to correcting a delivery
+//   via the sales-report endpoint (which adjusts qty_sold/returned without
+//   erasing the delivery or its history).
+router.delete('/:id', async (req, res, next) => {
+  const client = await db.getClient();
+  try {
+    await client.query('BEGIN');
+
+    const { rows: [d] } = await client.query(`SELECT * FROM deliveries WHERE id = $1 FOR UPDATE`, [req.params.id]);
+    if (!d) {
+      const err = new Error('Delivery not found');
+      err.status = 404;
+      throw err;
+    }
+
+    // Reverse the receivable using the price that was effective on the
+    // delivery date (same lookup used when the delivery was created), since
+    // the current price may have changed since.
+    const { rows: [price] } = await client.query(
+      `SELECT price_per_kg FROM pricing WHERE effective_date <= $1 ORDER BY effective_date DESC LIMIT 1`,
+      [d.delivery_date]
+    );
+    const pricePerKg = parseFloat(price?.price_per_kg || 85);
+    const netQty = parseFloat(d.qty_delivered) - parseFloat(d.qty_returned);
+    const reversal = netQty * pricePerKg;
+
+    await client.query(
+      `UPDATE supermarkets SET outstanding = GREATEST(0, outstanding - $1) WHERE id = $2`,
+      [reversal, d.supermarket_id]
+    );
+    await client.query(
+      `UPDATE warehouse_stock SET current_qty = current_qty + $1, updated_at = NOW() WHERE singleton = TRUE`,
+      [netQty]
+    );
+    await client.query(`DELETE FROM sales_reports WHERE delivery_id = $1`, [d.id]);
+    await client.query(`DELETE FROM inventory_transactions WHERE delivery_id = $1`, [d.id]);
+    await client.query(`DELETE FROM deliveries WHERE id = $1`, [d.id]);
+
+    await client.query('COMMIT');
+    res.json({ success: true });
   } catch (err) {
     await client.query('ROLLBACK');
     next(err);

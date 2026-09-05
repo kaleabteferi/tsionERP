@@ -1320,7 +1320,7 @@ function buildPriceLetterBody(payload){
         <p>Please find the pricing details for your reference below:</p>
       </div>
       <table class="pl-price-table">
-        <thead><tr><th>Description</th><th>Current Price (ETB/KG)</th><th>New Price (ETB/KG)</th><th>Change</th></tr></thead>
+        <thead><tr><th>Description</th><th>Previous Price (ETB/KG)</th><th>New Price (ETB/KG)</th><th>Change</th></tr></thead>
         <tbody>
           <tr>
             <td>Tsion Brown Rice (per KG)</td>
@@ -2572,6 +2572,7 @@ PAGES.documents=function(){
       const previewSm=prevTargets[0]||{name:'All Active Partners',branch:'',address:'',contact:''};
       const previewCount=prevTargets.length;
       const previewMsg=priceMessage;
+      const prevPriceValue=parseFloat(document.getElementById('pcl_prev_price')?.value || currentPrice || 0) || currentPrice;
       const previewRef=`PCL-${String(Date.now()).slice(-5)}-001`;
       const previewTin=escapeHtml(company.tin||'N/A');
       previewBody.innerHTML=`
@@ -2602,8 +2603,8 @@ PAGES.documents=function(){
         </div>
         <div style="font-size:11px;line-height:1.75;color:#374151;margin-bottom:8px">Dear Valued Partner,<br><br>${escapeHtml(previewMsg)}</div>
         <table style="width:100%;border-collapse:collapse;border:1px solid var(--pdf-line);font-size:11px;margin:10px 0;border-radius:8px;overflow:hidden">
-          <thead><tr style="background:var(--brand)"><th style="color:#fff;text-align:left;padding:7px 10px;font-size:9px;text-transform:uppercase;letter-spacing:.07em">Description</th><th style="color:#fff;text-align:left;padding:7px 10px;font-size:9px;text-transform:uppercase">Current (ETB/KG)</th><th style="color:#fff;text-align:left;padding:7px 10px;font-size:9px;text-transform:uppercase">New (ETB/KG)</th></tr></thead>
-          <tbody><tr><td style="padding:9px 10px;border-top:1px solid var(--pdf-line)">Tsion Brown Rice</td><td style="padding:9px 10px;border-top:1px solid var(--pdf-line);color:#6b7280;text-decoration:line-through">${fmtN(currentPrice)}</td><td style="padding:9px 10px;border-top:1px solid var(--pdf-line);font-weight:800;color:var(--brand)">${fmtN(newPrice)}</td></tr></tbody>
+          <thead><tr style="background:var(--brand)"><th style="color:#fff;text-align:left;padding:7px 10px;font-size:9px;text-transform:uppercase;letter-spacing:.07em">Description</th><th style="color:#fff;text-align:left;padding:7px 10px;font-size:9px;text-transform:uppercase">Previous (ETB/KG)</th><th style="color:#fff;text-align:left;padding:7px 10px;font-size:9px;text-transform:uppercase">New (ETB/KG)</th></tr></thead>
+          <tbody><tr><td style="padding:9px 10px;border-top:1px solid var(--pdf-line)">Tsion Brown Rice</td><td style="padding:9px 10px;border-top:1px solid var(--pdf-line);color:#6b7280;text-decoration:line-through">${fmtN(prevPriceValue)}</td><td style="padding:9px 10px;border-top:1px solid var(--pdf-line);font-weight:800;color:var(--brand)">${fmtN(newPrice)}</td></tr></tbody>
           <tfoot><tr><td colspan="2" style="padding:7px 10px;background:#f8fafc;font-size:10px;color:#6b7280">Effective Date</td><td style="padding:7px 10px;background:#f8fafc;font-weight:700">${fmtDate(effectiveDate)}</td></tr></tfoot>
         </table>
         <div style="font-size:11px;line-height:1.65;color:#374151;margin-top:10px">Thank you for your continued partnership. Please do not hesitate to contact us with any questions.</div>
@@ -2810,6 +2811,10 @@ PAGES.documents=function(){
               <div class="pdf-icon gold">✦</div>
             </div>
             <div class="pdf-input-grid">
+              <div class="pdf-field">
+                <label>Previous Unit Price (ETB)</label>
+                <input id="pcl_prev_price" type="number" value="${price.perKg}" readonly>
+              </div>
               <div class="pdf-field">
                 <label>New Unit Price (ETB)</label>
                 <input id="pcl_price" type="number" placeholder="${price.perKg+5}" value="${price.perKg+5}">
@@ -3233,9 +3238,11 @@ window.genDeliveryOrderForm=function(){
 };
 
 window.genPriceLetter=function(){
+  const prevPrice=parseFloat(document.getElementById('pcl_prev_price')?.value || (DB.get('price')||{perKg:0}).perKg || 0);
   const np=parseFloat(document.getElementById('pcl_price').value);
   const ed=document.getElementById('pcl_date').value;
   if(!np||np<=0||!ed){toast('Enter new price and effective date','error');return;}
+  if(!Number.isFinite(prevPrice) || prevPrice <= 0){document.getElementById('pcl_prev_price').value = (DB.get('price')||{perKg:0}).perKg || 0;}
   const smSel=document.getElementById('pcl_sm').value;
   const activeSmsForLetter=(DB.get('sms')||[]).filter(s=>s.status==='Active');
   const selectedIds=smSel==='all'?activeSmsForLetter.map(s=>s.id):[smSel];
@@ -3295,7 +3302,7 @@ window.previewPriceLetter=function(){
       <p style="margin-bottom:8px">Dear Valued Partner,</p>
       <p style="margin-bottom:8px">We wish to inform you that ${escapeHtml(company.name)} will be adjusting the selling price of our product, effective ${ed}.</p>
       <div style="background:#fff;padding:10px;border-radius:6px;margin:10px 0;border:0.5px solid var(--color-border-tertiary);font-size:11px">
-        <div>Current price: <strong>ETB ${(DB.get('price')||{perKg:85}).perKg}/KG</strong></div>
+        <div>Previous price: <strong>ETB ${(document.getElementById('pcl_prev_price')?.value || (DB.get('price')||{perKg:85}).perKg)}/KG</strong></div>
         <div style="color:var(--brand)">New price: <strong>ETB ${np}/KG</strong> (effective ${ed})</div>
       </div>
       <p style="margin-bottom:8px">Thank you for your understanding and continued partnership.</p>

@@ -3,17 +3,10 @@
     "rules": "firestore.rules"
   },
   "hosting": {
-    "public": ".",
+    "public": "frontend/dist",
     "ignore": [
       "firebase.json",
-      "**/.*",
-      "**/node_modules/**",
-      "backend/**",
-      "Dockerfile",
-      "docker-compose.yml",
-      "render.yaml",
-      "railway.json",
-      "receivables-test.xlsx"
+      "**/.*"
     ],
     "rewrites": [
       {

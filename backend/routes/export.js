@@ -1,15 +1,16 @@
 const router   = require('express').Router();
 const db       = require('../db');
 const ExcelJS  = require('exceljs');
-const { saveBuffer } = require('../lib/fileStore');
 
 const BRAND   = 'FF8B1A1A';
 const BRAND_L = 'FFFDF5F5';
 
+// Streams the workbook straight to the response — see the equivalent note
+// in routes/pdf.js persistAndSend for why this no longer also writes to
+// disk/S3.
 async function persistAndSendWorkbook(res, workbook, filename) {
   const rawBuffer = await workbook.xlsx.writeBuffer();
   const buffer = Buffer.isBuffer(rawBuffer) ? rawBuffer : Buffer.from(rawBuffer);
-  await saveBuffer(`generated_pdfs/${filename}`, buffer, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   res.setHeader('Content-Disposition', `attachment; filename="${filename.replace(/"/g, '')}"`);
   res.setHeader('Content-Length', String(buffer.length));
@@ -90,13 +91,23 @@ router.get('/supermarkets', async (req, res, next) => {
 // ── Deliveries export ───────────────────────
 router.get('/deliveries', async (req, res, next) => {
   try {
+    // Revenue comes from sales_reports.total_value (priced at time of each
+    // sale report), not today's price — a delivery sold months ago at an
+    // older price must keep showing that period's real revenue, matching
+    // how the Dashboard/Reports pages already compute this correctly.
+    // price_per_kg is shown as the resulting weighted-average realized
+    // price, since a delivery can have several sales_reports rows at
+    // different prices if the price changed between reports.
     const { rows } = await db.query(`
       SELECT d.fs_number, s.name AS supermarket, s.branch, d.qty_delivered, d.qty_sold,
              d.qty_returned, d.qty_balance, d.delivery_date, d.status, d.driver,
-             p.price_per_kg, (d.qty_sold * p.price_per_kg) AS revenue
+             CASE WHEN d.qty_sold > 0 THEN COALESCE(sr.revenue, 0) / d.qty_sold ELSE NULL END AS price_per_kg,
+             COALESCE(sr.revenue, 0) AS revenue
       FROM deliveries d
       JOIN supermarkets s ON s.id = d.supermarket_id
-      LEFT JOIN LATERAL (SELECT price_per_kg FROM pricing ORDER BY effective_date DESC LIMIT 1) p ON true
+      LEFT JOIN LATERAL (
+        SELECT SUM(total_value) AS revenue FROM sales_reports WHERE delivery_id = d.id
+      ) sr ON true
       ORDER BY d.delivery_date DESC
     `);
 

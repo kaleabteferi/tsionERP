@@ -1,0 +1,86 @@
+:root {
+  /* Brand — #8B1A1A is on printed letterheads, keep it as the anchor (700) */
+  --brand-50: #fdf5f5;
+  --brand-100: #fbe8e7;
+  --brand-200: #f5c7c5;
+  --brand-300: #e79c98;
+  --brand-400: #d16d67;
+  --brand-500: #b8433d;
+  --brand-600: #a52020;
+  --brand-700: #8b1a1a;
+  --brand-800: #6f1515;
+  --brand-900: #551010;
+
+  /* Dark sidebar surface — same hue family as brand, very low lightness,
+     so the sidebar reads as "part of the brand" rather than a generic
+     neutral charcoal bolted onto a red accent. */
+  --surface-900: #1c1512;
+  --surface-800: #241a16;
+  --surface-700: #2f231e;
+  --surface-border: #3a2b24;
+  --surface-text: #f3ece8;
+  --surface-text-secondary: #b8a99f;
+  --surface-text-tertiary: #8a7a70;
+
+  /* Neutrals — content canvas, warm off-white (ties to the brand without
+     competing with it) */
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f7f5f2;
+  --color-bg-tertiary: #f0ede8;
+  --color-text-primary: #211c19;
+  --color-text-secondary: #6b6259;
+  --color-text-tertiary: #a39a90;
+  --color-border-primary: #cfc6bc;
+  --color-border-secondary: #e2dbd2;
+  --color-border-tertiary: #ece6de;
+
+  /* Semantic — subtle-bg / text pairs, 3rd step (border) added for badges */
+  --color-success-bg: #e8f5ed;
+  --color-success-text: #1d6b3a;
+  --color-success-border: #bfe3cc;
+  --color-warning-bg: #fef6e4;
+  --color-warning-text: #8a5a00;
+  --color-warning-border: #f6e2ab;
+  --color-danger-bg: #fdecea;
+  --color-danger-text: #9b2320;
+  --color-danger-border: #f3c6c2;
+  --color-info-bg: #e8f0fe;
+  --color-info-text: #1a4e8c;
+  --color-info-border: #bcd6f7;
+
+  /* Type */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', Consolas, monospace;
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Elevation — real shadows, not just borders */
+  --shadow-sm: 0 1px 2px rgba(28, 21, 18, 0.05), 0 1px 1px rgba(28, 21, 18, 0.04);
+  --shadow-md: 0 4px 12px rgba(28, 21, 18, 0.08), 0 1px 3px rgba(28, 21, 18, 0.06);
+  --shadow-lg: 0 12px 32px rgba(28, 21, 18, 0.14), 0 2px 6px rgba(28, 21, 18, 0.08);
+
+  --nav-width: 232px;
+}
+
+body {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

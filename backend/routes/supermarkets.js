@@ -1,5 +1,17 @@
 const router = require('express').Router();
+const { body, param } = require('express-validator');
 const db     = require('../db');
+const { nextSequence } = require('../lib/idSequence');
+const { handleValidation } = require('../lib/validate');
+
+const smValidation = [
+  body('name').trim().notEmpty().withMessage('Name is required'),
+  body('email').optional({ values: 'falsy' }).isEmail().withMessage('Invalid email address'),
+  body('lat').optional({ values: 'falsy' }).isFloat({ min: -90, max: 90 }).withMessage('Invalid latitude'),
+  body('lng').optional({ values: 'falsy' }).isFloat({ min: -180, max: 180 }).withMessage('Invalid longitude'),
+  body('credit_limit').optional({ values: 'falsy' }).isFloat({ min: 0 }).withMessage('Credit limit must be a positive number'),
+  body('status').optional({ values: 'falsy' }).isIn(['Active', 'Inactive']).withMessage('Invalid status'),
+];
 
 // GET all supermarkets
 router.get('/', async (req, res, next) => {
@@ -42,15 +54,13 @@ router.get('/:id', async (req, res, next) => {
 });
 
 // POST create supermarket
-router.post('/', async (req, res, next) => {
+router.post('/', smValidation, handleValidation, async (req, res, next) => {
   try {
     const { name, branch, tin, contact_name, phone, email, address, lat, lng, credit_limit, status, payment_terms } = req.body;
-    if (!name) return res.status(400).json({ error: 'Name is required' });
 
     // Auto-generate code
-    const { rows: last } = await db.query(`SELECT code FROM supermarkets ORDER BY created_at DESC LIMIT 1`);
-    const lastNum = last.length ? parseInt(last[0].code.replace('SM','')) : 0;
-    const code = 'SM' + String(lastNum + 1).padStart(3, '0');
+    const codeNum = await nextSequence(db, 'supermarket_code');
+    const code = 'SM' + String(codeNum).padStart(3, '0');
 
     const { rows } = await db.query(`
       INSERT INTO supermarkets (code, name, branch, tin, contact_name, phone, email, address, lat, lng, credit_limit, status, payment_terms)
@@ -63,7 +73,7 @@ router.post('/', async (req, res, next) => {
 });
 
 // PUT update supermarket
-router.put('/:id', async (req, res, next) => {
+router.put('/:id', smValidation, handleValidation, async (req, res, next) => {
   try {
     const { name, branch, tin, contact_name, phone, email, address, lat, lng, credit_limit, status } = req.body;
     const { rows } = await db.query(`
@@ -81,7 +91,8 @@ router.put('/:id', async (req, res, next) => {
 // DELETE supermarket
 router.delete('/:id', async (req, res, next) => {
   try {
-    await db.query(`DELETE FROM supermarkets WHERE id = $1`, [req.params.id]);
+    const { rowCount } = await db.query(`DELETE FROM supermarkets WHERE id = $1`, [req.params.id]);
+    if (!rowCount) return res.status(404).json({ error: 'Not found' });
     res.json({ success: true });
   } catch (err) { next(err); }
 });

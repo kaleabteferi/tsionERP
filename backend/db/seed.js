@@ -14,7 +14,7 @@ async function seed() {
 
   // Warehouse stock
   await db.query(`
-    UPDATE warehouse_stock SET current_qty = 1200, total_received = 5000
+    UPDATE warehouse_stock SET current_qty = 1200, total_received = 5000 WHERE singleton = TRUE
   `);
   await db.query(`
     INSERT INTO inventory_transactions (ref, type, qty, note, transaction_date)

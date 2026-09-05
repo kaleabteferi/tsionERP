@@ -55,10 +55,32 @@ CREATE TABLE IF NOT EXISTS warehouse_stock (
   id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   current_qty   DECIMAL(12,2) DEFAULT 0,
   total_received DECIMAL(12,2) DEFAULT 0,
+  singleton     BOOLEAN NOT NULL DEFAULT TRUE,
   updated_at    TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE warehouse_stock ADD COLUMN IF NOT EXISTS singleton BOOLEAN NOT NULL DEFAULT TRUE;
+-- Enforces there can only ever be one warehouse_stock row; every UPDATE to
+-- this table must include WHERE singleton = TRUE (see routes/inventory.js,
+-- routes/deliveries.js) so a second row, if one ever exists, can't silently
+-- absorb writes meant for the real one.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_warehouse_stock_singleton ON warehouse_stock(singleton);
 INSERT INTO warehouse_stock (current_qty, total_received) VALUES (0, 0)
-  ON CONFLICT DO NOTHING;
+  ON CONFLICT (singleton) DO NOTHING;
+
+-- ─────────────────────────────────────────────
+-- ID SEQUENCES — atomic counters for human-readable codes
+-- ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS id_sequences (
+  name      VARCHAR(50) PRIMARY KEY,
+  next_val  INTEGER NOT NULL DEFAULT 0
+);
+-- Seed each counter from whatever already exists in the DB (no-op on a
+-- fresh install, and safe to re-run — ON CONFLICT DO NOTHING).
+INSERT INTO id_sequences (name, next_val)
+  SELECT 'supermarket_code', COALESCE(MAX(CAST(REGEXP_REPLACE(code, '\D', '', 'g') AS INTEGER)), 0)
+  FROM supermarkets
+ON CONFLICT (name) DO NOTHING;
+-- delivery_fs_number is seeded further down, once the deliveries table exists.
 
 -- ─────────────────────────────────────────────
 -- DELIVERIES
@@ -78,6 +100,10 @@ CREATE TABLE IF NOT EXISTS deliveries (
   created_at    TIMESTAMPTZ DEFAULT NOW(),
   updated_at    TIMESTAMPTZ DEFAULT NOW()
 );
+INSERT INTO id_sequences (name, next_val)
+  SELECT 'delivery_fs_number', COALESCE(MAX(CAST(REGEXP_REPLACE(fs_number, '\D', '', 'g') AS INTEGER)), 0)
+  FROM deliveries
+ON CONFLICT (name) DO NOTHING;
 
 -- ─────────────────────────────────────────────
 -- SALES REPORTS
@@ -108,22 +134,15 @@ CREATE TABLE IF NOT EXISTS payments (
   notes         TEXT,
   created_at    TIMESTAMPTZ DEFAULT NOW()
 );
+INSERT INTO id_sequences (name, next_val)
+  SELECT 'payment_ref', COALESCE(MAX(CAST(REGEXP_REPLACE(ref, '\D', '', 'g') AS INTEGER)), 0)
+  FROM payments
+ON CONFLICT (name) DO NOTHING;
 
--- ─────────────────────────────────────────────
--- RETURNS
--- ─────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS returns (
-  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  ref           VARCHAR(30) UNIQUE NOT NULL,
-  delivery_id   UUID NOT NULL REFERENCES deliveries(id),
-  supermarket_id UUID NOT NULL REFERENCES supermarkets(id),
-  qty           DECIMAL(12,2) NOT NULL,
-  reason        VARCHAR(50) CHECK (reason IN ('Damaged','Packaging Issue','Unsold','Other')),
-  resellable    BOOLEAN DEFAULT TRUE,
-  return_date   DATE NOT NULL DEFAULT CURRENT_DATE,
-  notes         TEXT,
-  created_at    TIMESTAMPTZ DEFAULT NOW()
-);
+-- returns: dropped — actual returns have always flowed through
+-- inventory_transactions (type='return') + deliveries.qty_returned instead;
+-- this table was never written to, nothing to migrate.
+DROP TABLE IF EXISTS returns;
 
 -- ─────────────────────────────────────────────
 -- PRICE CHANGE LETTERS (document log)
@@ -139,13 +158,24 @@ CREATE TABLE IF NOT EXISTS price_letters (
 );
 
 -- ─────────────────────────────────────────────
+-- USERS (auth)
+-- ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS users (
+  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email         VARCHAR(150) UNIQUE NOT NULL,
+  password_hash VARCHAR(100) NOT NULL,
+  name          VARCHAR(100),
+  created_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ─────────────────────────────────────────────
 -- INDEXES
 -- ─────────────────────────────────────────────
 CREATE INDEX IF NOT EXISTS idx_deliveries_sm ON deliveries(supermarket_id);
 CREATE INDEX IF NOT EXISTS idx_deliveries_date ON deliveries(delivery_date);
 CREATE INDEX IF NOT EXISTS idx_payments_sm ON payments(supermarket_id);
 CREATE INDEX IF NOT EXISTS idx_sales_delivery ON sales_reports(delivery_id);
-CREATE INDEX IF NOT EXISTS idx_returns_delivery ON returns(delivery_id);
+CREATE INDEX IF NOT EXISTS idx_inventory_transactions_date ON inventory_transactions(transaction_date);
 
 -- ─────────────────────────────────────────────
 -- TRIGGERS — auto-update updated_at
