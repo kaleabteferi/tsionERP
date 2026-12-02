@@ -9,7 +9,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (status === 'loading') {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-surface-900">
-        <div className="h-6 w-6 rounded-full border-2 border-surface-text/30 border-t-surface-text animate-spin" aria-label="Loading" />
+        <div className="h-6 w-6 rounded-full border-2 border-surface-text/25 border-t-grain-300 animate-spin" aria-label="Loading" />
       </div>
     );
   }

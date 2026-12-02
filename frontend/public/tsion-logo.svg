@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eadca1"/>
+      <stop offset="1" stop-color="#b9a16c"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b94a31"/>
+      <stop offset="0.55" stop-color="#7a261d"/>
+      <stop offset="1" stop-color="#421511"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="5" dy="8" stdDeviation="3" flood-color="#3b1a10" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="520" fill="none"/>
+  <g filter="url(#shadow)" transform="rotate(-2 600 300)">
+    <text x="600" y="220" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="230" font-style="italic" font-weight="700" fill="url(#gold)" stroke="#f1e5b6" stroke-width="9" paint-order="stroke fill">Tsion</text>
+    <text x="600" y="220" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="230" font-style="italic" font-weight="700" fill="none" stroke="#6d241b" stroke-width="4" paint-order="stroke fill">Tsion</text>
+
+    <text x="600" y="455" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="178" font-style="italic" font-weight="700" fill="url(#gold)" stroke="#f1e5b6" stroke-width="10" paint-order="stroke fill">Brown Rice</text>
+    <text x="600" y="455" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="178" font-style="italic" font-weight="700" fill="url(#red)" stroke="#5a1b15" stroke-width="3" paint-order="stroke fill">Brown Rice</text>
+
+    <text x="600" y="310" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="82" font-style="italic" font-weight="900" fill="url(#gold)" stroke="#5d2018" stroke-width="8" paint-order="stroke fill">PARBOILED</text>
+  </g>
+</svg>

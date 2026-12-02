@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 
 interface ModalProps {
   title: string;
@@ -54,7 +55,7 @@ export function Modal({ title, onClose, children, size = 'md', closeOnBackdrop =
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-surface-900/45 backdrop-blur-[2px] p-4"
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) onClose();
       }}
@@ -65,19 +66,19 @@ export function Modal({ title, onClose, children, size = 'md', closeOnBackdrop =
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`w-full ${SIZE_CLASSES[size]} max-h-[90vh] flex flex-col bg-bg-primary rounded-lg shadow-2xl outline-none`}
+        className={`w-full ${SIZE_CLASSES[size]} max-h-[90vh] flex flex-col bg-bg-primary rounded-lg shadow-lg outline-none`}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border-tertiary shrink-0">
-          <h2 className="text-sm font-semibold text-text-primary">{title}</h2>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border-tertiary shrink-0">
+          <h2 className="text-[15.5px] font-semibold text-text-primary tracking-[-0.01em]">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Close"
             className="h-7 w-7 flex items-center justify-center rounded-md text-text-secondary hover:bg-bg-secondary hover:text-text-primary"
           >
-            ✕
+            <X size={17} />
           </button>
         </div>
-        <div className="overflow-y-auto p-4">{children}</div>
+        <div className="overflow-y-auto p-5">{children}</div>
       </div>
     </div>,
     document.body

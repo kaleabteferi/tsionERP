@@ -47,7 +47,7 @@ export function SupermarketDetailPage() {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-base font-semibold text-text-primary">{sm.name}</h1>
-              <span className="font-mono text-[11px] text-text-tertiary">{sm.code}</span>
+              <span className="font-medium text-[12.5px] text-text-tertiary">{sm.code}</span>
               <Badge tone={sm.status === 'Active' ? 'success' : 'neutral'}>{sm.status}</Badge>
             </div>
             {sm.branch && <div className="text-[12px] text-text-secondary mt-0.5">{sm.branch}</div>}
@@ -60,12 +60,12 @@ export function SupermarketDetailPage() {
             </div>
           </div>
           <div className="w-full sm:w-56 shrink-0">
-            <div className="flex justify-between text-[11px] text-text-secondary mb-1">
+            <div className="flex justify-between text-[12px] text-text-secondary mb-1">
               <span>Credit usage</span>
-              <span className="tabular-nums">{pct}%</span>
+              <span className="num">{pct}%</span>
             </div>
             <ProgressBar pct={pct} tone={STATUS_TONE[status]} />
-            <div className="mt-1 text-[11px] text-text-tertiary">
+            <div className="mt-1 text-[12px] text-text-tertiary">
               <Badge tone={STATUS_TONE[status]}>{creditStatusLabel(status)}</Badge>
             </div>
           </div>
@@ -80,7 +80,7 @@ export function SupermarketDetailPage() {
       </div>
 
       <div>
-        <h2 className="text-[13px] font-semibold text-text-primary mb-2">Delivery history</h2>
+        <h2 className="text-[14.5px] font-semibold text-text-primary tracking-[-0.01em] mb-2">Delivery history</h2>
         {!sm.deliveries?.length ? (
           <EmptyState title="No deliveries yet" />
         ) : (
@@ -89,7 +89,7 @@ export function SupermarketDetailPage() {
             <tbody>
               {sm.deliveries.map((d) => (
                 <Tr key={d.id}>
-                  <Td className="font-mono text-[11px]">{d.fs_number}</Td>
+                  <Td className="font-medium text-[12.5px]">{d.fs_number}</Td>
                   <Td numeric align="right">{fmtN(d.qty_delivered)} KG</Td>
                   <Td numeric align="right">{fmtN(d.qty_sold)} KG</Td>
                   <Td numeric align="right">{fmtN(d.qty_balance)} KG</Td>
@@ -102,7 +102,7 @@ export function SupermarketDetailPage() {
       </div>
 
       <div>
-        <h2 className="text-[13px] font-semibold text-text-primary mb-2">Payment history</h2>
+        <h2 className="text-[14.5px] font-semibold text-text-primary tracking-[-0.01em] mb-2">Payment history</h2>
         {!sm.payments?.length ? (
           <EmptyState title="No payments yet" />
         ) : (
@@ -111,7 +111,7 @@ export function SupermarketDetailPage() {
             <tbody>
               {sm.payments.map((p) => (
                 <Tr key={p.id}>
-                  <Td className="font-mono text-[11px]">{p.ref}</Td>
+                  <Td className="font-medium text-[12.5px]">{p.ref}</Td>
                   <Td numeric align="right" className="font-medium">{fmtE(p.amount)}</Td>
                   <Td>{p.method}</Td>
                   <Td>{fmtDate(p.payment_date)}</Td>

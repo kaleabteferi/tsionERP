@@ -7,7 +7,7 @@ import { ToastProvider } from './components/ui/Toast';
 import { AppShell } from './components/layout/AppShell';
 import { RequireAuth } from './components/layout/RequireAuth';
 import { LoginPage } from './routes/auth/LoginPage';
-import { DashboardPage } from './routes/dashboard/DashboardPage';
+import { OperationsDashboard } from './routes/dashboard/OperationsDashboard';
 import { SupermarketsPage } from './routes/supermarkets/SupermarketsPage';
 import { SupermarketDetailPage } from './routes/supermarkets/SupermarketDetailPage';
 import { MapsPage } from './routes/maps/MapsPage';
@@ -36,7 +36,7 @@ export default function App() {
                     </RequireAuth>
                   }
                 >
-                  <Route path="/" element={<DashboardPage />} />
+                  <Route path="/" element={<OperationsDashboard />} />
                   <Route path="/supermarkets" element={<SupermarketsPage />} />
                   <Route path="/supermarkets/:id" element={<SupermarketDetailPage />} />
                   <Route path="/maps" element={<MapsPage />} />

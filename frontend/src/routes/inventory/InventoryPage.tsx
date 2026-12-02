@@ -133,7 +133,7 @@ export function InventoryPage() {
       </div>
 
       {summary && (
-        <div className="text-[11px] text-text-tertiary bg-bg-secondary rounded-md px-3 py-2 flex items-start gap-1.5">
+        <div className="text-[12px] text-text-tertiary bg-bg-secondary rounded-md px-3 py-2 flex items-start gap-1.5">
           <RotateCcw size={12} className="shrink-0 mt-0.5" />
           <span>
             Balance check: {fmtN(summary.total_received)} received − {fmtN(summary.total_distributed)} distributed + {fmtN(summary.total_returned)} returned = {fmtN(balanceCheck)} KG expected
@@ -145,7 +145,7 @@ export function InventoryPage() {
       )}
 
       <div>
-        <h2 className="text-[13px] font-semibold text-text-primary mb-2">Transaction history</h2>
+        <h2 className="text-[14.5px] font-semibold text-text-primary tracking-[-0.01em] mb-2">Transaction history</h2>
         {txnsLoading ? (
           <Table>
             <Thead><tr><Th>Type</Th><Th>Ref</Th><Th align="right">Qty</Th><Th>Note</Th><Th>Date</Th></tr></Thead>
@@ -170,7 +170,7 @@ export function InventoryPage() {
                 return (
                   <Tr key={t.id}>
                     <Td><Badge tone={badge.tone}>{badge.label}</Badge></Td>
-                    <Td className="font-mono text-[11px]">{t.ref}</Td>
+                    <Td className="font-medium text-[12.5px]">{t.ref}</Td>
                     <Td numeric align="right">{fmtN(t.qty)}</Td>
                     <Td className="text-text-secondary">{t.note || '—'}</Td>
                     <Td>{fmtDate(t.transaction_date)}</Td>

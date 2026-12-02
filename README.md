@@ -52,6 +52,31 @@ npm start
 
 ---
 
+## Documents, receipts and tax settings
+
+Every PDF (delivery note, sales receipt, fiscal receipt attachment, delivery
+order, price letter) carries seller and buyer TIN, Gregorian and Ethiopian
+dates, bilingual English/Amharic titles, amount in words, signature blocks
+and "page x of y". Set these in `backend/.env`:
+
+| Variable | What it does |
+|---|---|
+| `COMPANY_TIN` | Your TIN — required on every Ethiopian tax document |
+| `COMPANY_VAT_NO` | VAT registration number, only if VAT-registered |
+| `COMPANY_MRC` | Cash register (sales register machine) code, printed on receipt attachments |
+| `VAT_MODE` | `inclusive` (default when `COMPANY_VAT_NO` is set; totals unchanged, VAT shown inside), `exclusive` (adds VAT on top — changes totals), `exempt`, or `none` (default without a VAT number) |
+| `VAT_RATE` | Defaults to 15 |
+| `COMPANY_NAME` | Seller name; defaults to ETETU LEGESSE DEGEBASSA |
+| `COMPANY_NAME_AM`, `COMPANY_EMAIL` | Optional letterhead details |
+
+The fiscal receipt printed by the cash register remains the tax document;
+the "Fiscal receipt attachment" references its FS No. and MRC and should be
+stapled to it. Documents use Helvetica, with the bundled Noto Sans
+Ethiopic font in `backend/assets/fonts` (SIL Open Font License) for text
+that Helvetica cannot display.
+
+---
+
 ## API Endpoints
 
 ### Supermarkets
@@ -165,7 +190,7 @@ PORT=3001
 NODE_ENV=development
 
 GOOGLE_MAPS_API_KEY=your_key
-COMPANY_NAME=Tsion Parboiled Brown Rice
+COMPANY_NAME=ETETU LEGESSE DEGEBASSA
 COMPANY_PHONE=+251 94 413 5444
 COMPANY_ADDRESS=Addis Ababa, Ethiopia
 COMPANY_TIN=your_tin

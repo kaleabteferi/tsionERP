@@ -1,5 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/schibsted-grotesk/wght.css'
+import '@fontsource/noto-sans-ethiopic/ethiopic-400.css'
+import '@fontsource/noto-sans-ethiopic/ethiopic-600.css'
 import './index.css'
 import App from './App.tsx'
 

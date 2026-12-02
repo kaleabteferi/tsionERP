@@ -21,8 +21,8 @@ function Chip({ label, kind = 'key', sub }: Step) {
       <div
         className={
           isKey
-            ? 'min-w-[44px] h-9 px-2.5 flex items-center justify-center rounded-md bg-gradient-to-b from-surface-700 to-surface-900 text-surface-text text-[11.5px] font-semibold shadow-md border border-surface-border'
-            : 'min-w-[44px] h-9 px-2.5 flex items-center justify-center rounded-md border-2 border-dashed border-brand-300 bg-brand-50 text-brand-700 text-[11.5px] font-mono font-semibold'
+            ? 'min-w-[44px] h-9 px-2.5 flex items-center justify-center rounded-md bg-surface-900 text-surface-text text-[12px] font-semibold shadow-[inset_0_-2px_0_rgba(0,0,0,0.35)] border border-surface-border'
+            : 'min-w-[44px] h-9 px-2.5 flex items-center justify-center rounded-md border-2 border-dashed border-brand-300 bg-brand-50 text-brand-700 text-[12px] font-semibold num'
         }
       >
         {label}
@@ -64,9 +64,9 @@ export function nameSteps(word: string): Step[] {
 export function SequenceBlock({ title, steps, note }: { title?: string; steps: Step[]; note?: ReactNode }) {
   return (
     <div className="bg-bg-secondary rounded-lg p-3 overflow-x-auto">
-      {title && <div className="text-[11px] font-semibold text-text-secondary uppercase tracking-wide mb-2">{title}</div>}
+      {title && <div className="text-[12px] font-semibold text-text-secondary mb-2">{title}</div>}
       <KeySequence steps={steps} />
-      {note && <div className="text-[11px] text-text-tertiary mt-2.5">{note}</div>}
+      {note && <div className="text-[12px] text-text-tertiary mt-2.5">{note}</div>}
     </div>
   );
 }

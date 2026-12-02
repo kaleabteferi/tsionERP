@@ -16,7 +16,7 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3001}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set — generate one with: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"}
       FILE_STORAGE_DRIVER: ${FILE_STORAGE_DRIVER:-local}
-      COMPANY_NAME: ${COMPANY_NAME:-Tsion Parboiled Brown Rice}
+      COMPANY_NAME: ${COMPANY_NAME:-ETETU LEGESSE DEGEBASSA}
       COMPANY_PHONE: ${COMPANY_PHONE:-+251 94 413 5444}
       COMPANY_ADDRESS: ${COMPANY_ADDRESS:-Addis Ababa, Ethiopia}
       COMPANY_TIN: ${COMPANY_TIN:-}

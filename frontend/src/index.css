@@ -36,6 +36,12 @@
   --color-info-text: var(--color-info-text);
   --color-info-border: var(--color-info-border);
 
+  --color-grain-100: var(--grain-100);
+  --color-grain-300: var(--grain-300);
+  --color-grain-500: var(--grain-500);
+  --color-grain-700: var(--grain-700);
+  --color-seal: var(--seal);
+
   --color-surface-900: var(--surface-900);
   --color-surface-800: var(--surface-800);
   --color-surface-700: var(--surface-700);

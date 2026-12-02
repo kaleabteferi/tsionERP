@@ -40,7 +40,7 @@ export function ReportsPage() {
       </div>
 
       <div>
-        <h2 className="text-[13px] font-semibold text-text-primary mb-2">Top supermarkets by sales</h2>
+        <h2 className="text-[14.5px] font-semibold text-text-primary tracking-[-0.01em] mb-2">Top supermarkets by sales</h2>
         {!data.top_supermarkets.length ? (
           <EmptyState title="No sales data yet" />
         ) : (
@@ -49,10 +49,10 @@ export function ReportsPage() {
               const maxSold = Number(data.top_supermarkets[0].total_sold) || 1;
               const pct = Math.round((Number(s.total_sold) / maxSold) * 100);
               return (
-                <Link key={s.id} to={`/supermarkets/${s.id}`} className="block bg-bg-primary border border-border-tertiary rounded-lg shadow-sm p-3 hover:border-brand-300">
+                <Link key={s.id} to={`/supermarkets/${s.id}`} className="block bg-bg-primary border border-border-tertiary rounded-lg p-3 hover:border-brand-300">
                   <div className="flex items-center justify-between text-[12px] mb-1.5">
                     <span className="font-medium text-text-primary">{i + 1}. {s.name}</span>
-                    <span className="text-text-secondary tabular-nums">{fmtN(s.total_sold)} KG · {fmtE(s.revenue)}</span>
+                    <span className="text-text-secondary num">{fmtN(s.total_sold)} KG · {fmtE(s.revenue)}</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-bg-tertiary overflow-hidden">
                     <div className="h-full rounded-full bg-brand-600" style={{ width: `${pct}%` }} />
@@ -65,7 +65,7 @@ export function ReportsPage() {
       </div>
 
       <div>
-        <h2 className="text-[13px] font-semibold text-text-primary mb-2 flex items-center gap-1.5">
+        <h2 className="text-[14.5px] font-semibold text-text-primary tracking-[-0.01em] mb-2 flex items-center gap-1.5">
           <Clock size={14} /> Dormant supermarkets <span className="text-text-tertiary font-normal">(no delivery in 30+ days)</span>
         </h2>
         {!data.dormant_supermarkets.length ? (
@@ -88,7 +88,7 @@ export function ReportsPage() {
 
       <div>
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-[13px] font-semibold text-text-primary">Delivery performance</h2>
+          <h2 className="text-[14.5px] font-semibold text-text-primary tracking-[-0.01em]">Delivery performance</h2>
           <a href={`${BASE_URL}/export/deliveries`}>
             <Button size="sm"><Download size={13} /> Export</Button>
           </a>
@@ -103,7 +103,7 @@ export function ReportsPage() {
                 const rate = Number(d.qty_delivered) > 0 ? Math.round((Number(d.qty_sold) / Number(d.qty_delivered)) * 100) : 0;
                 return (
                   <Tr key={d.id}>
-                    <Td className="font-mono text-[11px]">{d.fs_number}</Td>
+                    <Td className="font-medium text-[12.5px]">{d.fs_number}</Td>
                     <Td>{d.supermarket_name}</Td>
                     <Td numeric align="right">{fmtN(d.qty_delivered)} KG</Td>
                     <Td numeric align="right">{fmtN(d.qty_sold)} KG</Td>

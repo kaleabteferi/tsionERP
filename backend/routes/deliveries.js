@@ -19,7 +19,7 @@ router.get('/', async (req, res, next) => {
   try {
     const { supermarket_id, status } = req.query;
     let q = `
-      SELECT d.*, s.name AS supermarket_name, s.branch AS supermarket_branch,
+      SELECT d.*, to_char(d.delivery_date, 'YYYY-MM-DD') AS delivery_date, s.name AS supermarket_name, s.branch AS supermarket_branch,
              s.code AS supermarket_code
       FROM deliveries d
       JOIN supermarkets s ON s.id = d.supermarket_id

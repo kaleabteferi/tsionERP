@@ -1,8 +1,9 @@
 import { api } from './client';
-import type { Supermarket, SupermarketDetail } from '../types/api';
+import type { Supermarket, SupermarketDetail, SupermarketGroup } from '../types/api';
 
 export interface SupermarketInput {
   name: string;
+  group_id?: string | null;
   branch?: string;
   tin?: string;
   contact_name?: string;
@@ -17,6 +18,8 @@ export interface SupermarketInput {
 }
 
 export const supermarketsApi = {
+  groups: () => api.get<SupermarketGroup[]>('/supermarkets/groups'),
+  renameGroup: (id: string, name: string) => api.put<SupermarketGroup>(`/supermarkets/groups/${id}`, { name }),
   list: (params?: { status?: string; search?: string }) => {
     const q = new URLSearchParams();
     if (params?.status) q.set('status', params.status);

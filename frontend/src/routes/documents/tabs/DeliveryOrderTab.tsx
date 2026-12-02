@@ -53,7 +53,7 @@ export function DeliveryOrderTab() {
         <FormField label="Supermarket" required>
           <Select required value={supermarketId} onChange={(e) => setSupermarketId(e.target.value)} autoFocus>
             <option value="">Select…</option>
-            {(supermarkets ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}{s.branch ? ` — ${s.branch}` : ''}</option>)}
+            {(supermarkets ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}{s.branch ? ` — ${s.branch}` : ''} ({s.code})</option>)}
           </Select>
         </FormField>
         <FormField label="Quantity (KG)" required>

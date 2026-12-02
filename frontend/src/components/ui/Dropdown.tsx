@@ -19,7 +19,7 @@ export function Dropdown({ trigger, children, align = 'right' }: { trigger: Reac
       {open && (
         <div
           onClick={() => setOpen(false)}
-          className={`absolute z-20 top-full mt-1 min-w-[170px] rounded-md border border-border-tertiary bg-bg-primary shadow-lg py-1 ${
+          className={`absolute z-20 top-full mt-1.5 min-w-[190px] rounded-md border border-border-tertiary bg-bg-primary shadow-md p-1 ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
@@ -41,12 +41,12 @@ interface DropdownItemProps {
 }
 
 export function DropdownItem({ children, onClick, href, target, rel, danger, disabled }: DropdownItemProps) {
-  const className = `flex items-center gap-2 w-full px-3 py-1.5 text-[12px] text-left ${
+  const className = `flex items-center gap-2.5 w-full px-2.5 py-2 rounded-[5px] text-[13px] text-left ${
     disabled
       ? 'opacity-40 cursor-not-allowed text-text-tertiary'
       : danger
         ? 'text-danger-text hover:bg-danger-bg'
-        : 'text-text-primary hover:bg-bg-secondary'
+        : 'text-text-primary hover:bg-brand-50'
   }`;
 
   if (href && !disabled) {

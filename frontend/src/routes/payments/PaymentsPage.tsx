@@ -86,7 +86,7 @@ export function PaymentsPage() {
           <tbody>
             {filtered.map((p) => (
               <Tr key={p.id}>
-                <Td className="font-mono text-[11px]">{p.ref}</Td>
+                <Td className="font-medium text-[12.5px]">{p.ref}</Td>
                 <Td>{p.supermarket_name}</Td>
                 <Td numeric align="right" className="font-medium">{fmtE(p.amount)}</Td>
                 <Td>{p.method}</Td>

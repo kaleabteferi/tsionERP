@@ -55,15 +55,15 @@ export function MapsPage() {
           <Link
             key={s.id}
             to={`/supermarkets/${s.id}`}
-            className="block bg-bg-primary border border-border-tertiary rounded-lg shadow-sm p-3 hover:border-brand-300"
+            className="block bg-bg-primary border border-border-tertiary rounded-lg p-3 hover:border-brand-300"
           >
             <div className="text-[12.5px] font-medium text-text-primary">{s.name}</div>
-            {s.branch && <div className="text-[11px] text-text-secondary">{s.branch}</div>}
-            <div className="text-[11px] text-text-tertiary mt-1">Outstanding: {fmtE(s.outstanding)}</div>
+            {s.branch && <div className="text-[12px] text-text-secondary">{s.branch}</div>}
+            <div className="text-[12px] text-text-tertiary mt-1">Outstanding: {fmtE(s.outstanding)}</div>
           </Link>
         ))}
       </div>
-      <div className="rounded-lg overflow-hidden border border-border-tertiary shadow-sm order-1 lg:order-2 min-h-[300px]">
+      <div className="rounded-lg overflow-hidden border border-border-tertiary order-1 lg:order-2 min-h-[300px]">
         <MapContainer center={pinned.length === 1 ? center : ADDIS_ABABA_CENTER} zoom={pinned.length === 1 ? 14 : 12} style={{ height: '100%', width: '100%' }}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

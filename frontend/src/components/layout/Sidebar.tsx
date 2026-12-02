@@ -1,30 +1,36 @@
 import { NavLink } from 'react-router-dom';
-import { Wheat } from 'lucide-react';
+import { X } from 'lucide-react';
 import { NAV_SECTIONS } from './navConfig';
 
 export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   return (
-    <div
-      className={`fixed md:static inset-y-0 left-0 z-40 w-[232px] shrink-0 bg-surface-900 flex flex-col overflow-y-auto transition-transform md:translate-x-0 ${
-        open ? 'translate-x-0' : '-translate-x-full'
+    <nav
+      aria-label="Main"
+      className={`fixed md:static inset-y-0 left-0 z-40 w-[225px] shrink-0 border-r border-[#e9ebe6] bg-[#fbfcfa] flex flex-col overflow-y-auto transition-transform duration-200 md:translate-x-0 ${
+        open ? 'translate-x-0 shadow-lg' : '-translate-x-full'
       }`}
     >
-      <div className="px-4 py-4 flex items-center gap-2.5 border-b border-surface-border/70">
-        <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-sm shrink-0">
-          <Wheat size={16} strokeWidth={2.25} />
+      <div className="px-5 pt-6 pb-5 flex items-center gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7d2d23] text-lg font-semibold text-[#f1dfaa]">T</div>
+        <div className="min-w-0 flex-1">
+          <div className="text-[15px] font-semibold text-[#292d28] leading-tight tracking-[-0.03em]">Tsion ERP</div>
+          <div className="text-[11.5px] text-[#9a9f96] leading-tight mt-0.5">
+            Parboiled brown rice
+          </div>
         </div>
-        <div className="min-w-0">
-          <div className="text-[13px] font-semibold text-surface-text truncate">Tsion Rice ERP</div>
-          <div className="text-[10px] text-surface-text-tertiary truncate">Distribution & Credit</div>
-        </div>
+        <button
+          onClick={onNavigate}
+          aria-label="Close menu"
+          className="md:hidden h-8 w-8 rounded-md text-[#737a6e] hover:bg-[#f1f3ee] flex items-center justify-center"
+        >
+          <X size={17} />
+        </button>
       </div>
 
-      <div className="flex-1 py-2">
+      <div className="flex-1 px-3 pb-6">
         {NAV_SECTIONS.map((section) => (
-          <div key={section.label} className="py-2 px-2.5">
-            <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-surface-text-tertiary">
-              {section.label}
-            </div>
+          <div key={section.label} className="mt-4 first:mt-1">
+            <div className="px-3 pb-2 text-[10px] uppercase tracking-[.1em] font-semibold text-[#a9afa5]">{section.label}</div>
             {section.items.map((item) => (
               <NavLink
                 key={item.to}
@@ -32,16 +38,16 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
                 end={item.to === '/'}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `group flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[12.5px] transition-colors ${
+                  `relative flex items-center gap-3 px-3 py-[9px] rounded-xl text-[13px] transition-colors ${
                     isActive
-                      ? 'bg-brand-700 text-white font-medium shadow-sm'
-                      : 'text-surface-text-secondary hover:bg-surface-700 hover:text-surface-text'
+                      ? 'bg-[#e9ede3] text-[#263025] font-semibold'
+                      : 'text-[#81877d] hover:bg-[#f1f3ee] hover:text-[#343a31]'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <item.icon size={15} strokeWidth={2} className={isActive ? 'text-white' : 'text-surface-text-tertiary group-hover:text-surface-text-secondary'} />
+                    <item.icon size={16} strokeWidth={isActive ? 2.2 : 1.8} className={isActive ? 'text-[#718b46]' : 'text-[#a5aba1]'} />
                     {item.label}
                   </>
                 )}
@@ -50,6 +56,6 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
           </div>
         ))}
       </div>
-    </div>
+    </nav>
   );
 }

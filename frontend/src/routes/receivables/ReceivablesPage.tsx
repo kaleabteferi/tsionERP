@@ -50,7 +50,7 @@ function PaymentModal({ sm, onClose }: { sm: Supermarket; onClose: () => void })
   }
 
   return (
-    <Modal title={`Record payment — ${sm.name}`} onClose={onClose} size="sm">
+    <Modal title={`Record payment — ${sm.name}${sm.branch ? ` · ${sm.branch}` : ''} (${sm.code})`} onClose={onClose} size="sm">
       <div className="text-[12px] text-text-secondary mb-3">
         Outstanding: <span className="font-semibold text-text-primary">{fmtE(sm.outstanding)}</span>
       </div>
@@ -94,7 +94,7 @@ export function ReceivablesPage() {
     let list = supermarkets ?? [];
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      list = list.filter((s) => s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q));
+      list = list.filter((s) => s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.branch?.toLowerCase().includes(q));
     }
     const sorted = [...list];
     sorted.sort((a, b) => {
@@ -138,7 +138,7 @@ export function ReceivablesPage() {
       <div className="flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <Input className="pl-8" placeholder="Search supermarkets…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input className="pl-8" placeholder="Search supermarkets or branches…" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="w-auto">
           <option value="outstanding_desc">Outstanding: high to low</option>
@@ -175,11 +175,12 @@ export function ReceivablesPage() {
                 <Tr key={s.id}>
                   <Td>
                     <Link to={`/supermarkets/${s.id}`} className="font-medium text-text-primary hover:text-brand-700">{s.name}</Link>
+                      <div className="text-[12px] text-text-tertiary">{[s.branch, s.code].filter(Boolean).join(' · ')}</div>
                   </Td>
                   <Td className="min-w-[140px]">
                     <div className="flex items-center gap-2">
                       <div className="w-24"><ProgressBar pct={pct} tone={STATUS_TONE[status]} /></div>
-                      <span className="text-[11px] text-text-tertiary tabular-nums">{pct}%</span>
+                      <span className="text-[12px] text-text-tertiary num">{pct}%</span>
                     </div>
                   </Td>
                   <Td numeric align="right" className="font-medium">{fmtE(s.outstanding)}</Td>

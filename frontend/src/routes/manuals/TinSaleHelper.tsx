@@ -38,7 +38,7 @@ export function TinSaleHelper() {
 
   return (
     <div className="rounded-lg border border-border-tertiary bg-bg-primary p-3">
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-text-secondary uppercase tracking-wide mb-3">
+      <div className="flex items-center gap-1.5 text-[12px] font-semibold text-text-secondary mb-3">
         <Sparkles size={13} /> Live: sale with buyer TIN
       </div>
 
@@ -46,7 +46,7 @@ export function TinSaleHelper() {
         <button
           onClick={() => setSource('select')}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[12px] font-medium transition-colors ${
-            source === 'select' ? 'bg-bg-primary text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
+            source === 'select' ? 'bg-bg-primary text-text-primary shadow-[0_1px_2px_rgba(18,35,28,0.14)]' : 'text-text-secondary hover:text-text-primary'
           }`}
         >
           <Building2 size={13} /> Select a supermarket
@@ -54,7 +54,7 @@ export function TinSaleHelper() {
         <button
           onClick={() => setSource('manual')}
           className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[12px] font-medium transition-colors ${
-            source === 'manual' ? 'bg-bg-primary text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
+            source === 'manual' ? 'bg-bg-primary text-text-primary shadow-[0_1px_2px_rgba(18,35,28,0.14)]' : 'text-text-secondary hover:text-text-primary'
           }`}
         >
           <Keyboard size={13} /> Type TIN manually
@@ -63,7 +63,7 @@ export function TinSaleHelper() {
 
       {source === 'select' ? (
         <div className="mb-3">
-          <label className="block text-[11px] font-medium text-text-secondary mb-1">Supermarket</label>
+          <label className="block text-[12px] font-medium text-text-secondary mb-1">Supermarket</label>
           <Select value={supermarketId} onChange={(e) => setSupermarketId(e.target.value)} disabled={isLoading}>
             <option value="">{isLoading ? 'Loading…' : 'Select…'}</option>
             {(supermarkets ?? []).map((s) => (
@@ -71,7 +71,7 @@ export function TinSaleHelper() {
             ))}
           </Select>
           {missingTin && (
-            <div className="text-[11px] text-warning-text mt-1">
+            <div className="text-[12px] text-warning-text mt-1">
               {selected?.name} doesn't have a TIN on file yet — add one from the Supermarkets page, or type it manually below.
             </div>
           )}
@@ -79,11 +79,11 @@ export function TinSaleHelper() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <div>
-            <label className="block text-[11px] font-medium text-text-secondary mb-1">Buyer TIN number</label>
+            <label className="block text-[12px] font-medium text-text-secondary mb-1">Buyer TIN number</label>
             <Input value={manualTin} onChange={(e) => setManualTin(e.target.value)} placeholder="e.g. 0090056710" />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-text-secondary mb-1">Company name</label>
+            <label className="block text-[12px] font-medium text-text-secondary mb-1">Company name</label>
             <Input value={manualName} onChange={(e) => setManualName(e.target.value)} placeholder="e.g. GREEN MART" />
           </div>
         </div>
@@ -91,15 +91,15 @@ export function TinSaleHelper() {
 
       <div className="grid grid-cols-3 gap-3 mb-3">
         <div>
-          <label className="block text-[11px] font-medium text-text-secondary mb-1">Price (before VAT)</label>
+          <label className="block text-[12px] font-medium text-text-secondary mb-1">Price (before VAT)</label>
           <Input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. 400" />
         </div>
         <div>
-          <label className="block text-[11px] font-medium text-text-secondary mb-1">Quantity</label>
+          <label className="block text-[12px] font-medium text-text-secondary mb-1">Quantity</label>
           <Input value={qty} onChange={(e) => setQty(e.target.value)} placeholder="1" />
         </div>
         <div>
-          <label className="block text-[11px] font-medium text-text-secondary mb-1">Item code</label>
+          <label className="block text-[12px] font-medium text-text-secondary mb-1">Item code</label>
           <Input value={itemCode} onChange={(e) => setItemCode(e.target.value)} placeholder="e.g. 2" />
         </div>
       </div>

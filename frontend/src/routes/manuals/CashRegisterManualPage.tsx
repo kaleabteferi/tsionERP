@@ -96,7 +96,7 @@ export function CashRegisterManualPage() {
           <a
             key={s.id}
             href={`#${s.id}`}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-bg-primary border border-border-tertiary text-[11.5px] font-medium text-text-secondary hover:text-brand-700 hover:border-brand-300 shadow-sm"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-bg-primary border border-border-tertiary text-[12px] font-medium text-text-secondary hover:text-brand-700 hover:border-brand-300 shadow-sm"
           >
             <s.icon size={13} /> {s.label}
           </a>
@@ -105,12 +105,12 @@ export function CashRegisterManualPage() {
 
       <div className="rounded-lg bg-bg-secondary border border-border-secondary px-3 py-2.5 text-[12px] text-text-secondary">
         <span className="font-semibold text-text-primary">How to read this page: </span>
-        solid dark keys (<span className="inline-block px-1.5 py-0.5 rounded bg-surface-900 text-surface-text text-[10px] font-semibold mx-0.5">ST</span>) are physical buttons to press, in order, left to right. Dashed outline chips
-        (<span className="inline-block px-1.5 py-0.5 rounded border-2 border-dashed border-brand-300 bg-brand-50 text-brand-700 text-[10px] font-mono font-semibold mx-0.5">9999</span>) are numbers or text you type in at that step.
+        solid dark keys (<span className="inline-block px-1.5 py-0.5 rounded bg-surface-900 text-surface-text text-[11px] font-semibold mx-0.5">ST</span>) are physical buttons to press, in order, left to right. Dashed outline chips
+        (<span className="inline-block px-1.5 py-0.5 rounded border-2 border-dashed border-brand-300 bg-brand-50 text-brand-700 text-[11px] font-semibold num mx-0.5">9999</span>) are numbers or text you type in at that step.
       </div>
 
       {/* 1. Item / Service Encoding */}
-      <SectionCard id="encoding" title="1. Item / Service Encoding" subtitle="የሚሸጡ እቃዎች ስም ዝርዝር ለማስገባት — entering the name and details of an item to be sold">
+      <SectionCard id="encoding" title="1. Item / Service Encoding" subtitle="Enter the name and details of an item to be sold">
         <SequenceBlock
           title="Main sequence"
           steps={[
@@ -147,18 +147,18 @@ export function CashRegisterManualPage() {
       </SectionCard>
 
       {/* 2. Sale - Fixed Price */}
-      <SectionCard id="fixed-price" title="2. Sale — Fixed Price" subtitle="ተመሳሳይ ዋጋ ላላቸው እቃዎች ሽያጭ — for items whose price is already set from encoding">
+      <SectionCard id="fixed-price" title="2. Sale — Fixed Price" subtitle="For items whose price is already set from encoding">
         <SequenceBlock
-          title="i. Single item — አንድ ዕቃ ለመሸጥ"
+          title="i. Single item"
           steps={[key('Mode'), key('SALE'), val('9999'), key('CLK/OK'), val('Item code'), key('PLU'), key('ST', 'confirm'), key('Total')]}
           note="If the entry was wrong: press 99 then VD instead of Total."
         />
         <SequenceBlock
-          title="ii. With quantity — ብዙ እቃ ለመሸጥ"
+          title="ii. With quantity"
           steps={[key('Mode'), key('SALE'), val('9999'), key('CLK/OK'), val('Qty'), key('Qty'), val('Item code'), key('PLU'), key('ST', 'confirm'), key('Total')]}
         />
         <SequenceBlock
-          title="iii. Several different items in one sale — ለተለያዩ እቃዎች"
+          title="iii. Several different items in one sale"
           steps={[
             key('Mode'), key('SALE'), val('9999'),
             val('Qty', 'item 1'), key('Qty'), val('Code', 'item 1'), key('PLU'),
@@ -170,20 +170,20 @@ export function CashRegisterManualPage() {
       </SectionCard>
 
       {/* 3. Sale - Variable Price */}
-      <SectionCard id="variable-price" title="3. Sale — Variable Price" subtitle="ዋጋ እየቀያየሩ ለመሸጥ — for items priced at the counter instead of a fixed encoded price">
+      <SectionCard id="variable-price" title="3. Sale — Variable Price" subtitle="For items priced at the counter instead of a fixed encoded price">
         <SequenceBlock
-          title="i. Single item — አንድ ዕቃ ለመሸጥ"
+          title="i. Single item"
           steps={[key('Mode'), key('SALE'), val('9999'), key('CLK/OK'), val('Price', 'before VAT'), key('CLK'), val('Item code'), key('PLU'), key('ST', 'confirm'), key('Total')]}
         />
         <SequenceBlock
-          title="ii. With quantity — በብዛት ለመሸጥ"
+          title="ii. With quantity"
           steps={[
             key('Mode'), key('SALE'), val('9999'), key('CLK/OK'), val('Price', 'before VAT'), key('CLK'),
             val('Qty'), key('Qty'), val('Item code'), key('PLU'), key('ST', 'confirm'), key('Total'),
           ]}
         />
         <SequenceBlock
-          title="iii. With buyer TIN — በቲን ቁጥር ለመሸጥ"
+          title="iii. With buyer TIN"
           steps={[
             key('Mode'), key('SALE'), val('9999'), key('CLK/OK'), val('1'), key('ST'),
             val('Buyer TIN no.'), key('ST'), val('Price', 'before VAT'), key('CLK'),
@@ -198,12 +198,12 @@ export function CashRegisterManualPage() {
       </SectionCard>
 
       {/* 4. Daily Z-Report */}
-      <SectionCard id="z-report" title="4. Daily Z-Report" subtitle="የቀን ሪፖርት — newer machines print this automatically at end of day">
+      <SectionCard id="z-report" title="4. Daily Z-Report" subtitle="Newer machines print this automatically at end of day">
         <SequenceBlock steps={[key('Mode'), key('Z-Report'), val('9999'), key('CLK/OK'), key('Total')]} />
       </SectionCard>
 
       {/* 5. Monthly / Annual Report */}
-      <SectionCard id="monthly-report" title="5. Monthly / Annual Report" subtitle="ወርሃዊ እና ዓመታዊ ሪፖርት">
+      <SectionCard id="monthly-report" title="5. Monthly / Annual Report" subtitle="Monthly and annual reporting">
         <SequenceBlock
           steps={[
             key('Mode'), key('FM'), val('9999'), key('CLK/OK'), val('11'), key('ST'),
@@ -212,12 +212,12 @@ export function CashRegisterManualPage() {
         />
         <div className="rounded-md bg-warning-bg border border-warning-border/60 px-3 py-2 text-[12px] text-warning-text">
           Dates must be entered in the <strong>Gregorian</strong> calendar, as DDMMYY. Example — for Ethiopian month Meskerem 2010:
-          from <span className="font-mono font-semibold">110917</span> to <span className="font-mono font-semibold">101017</span>.
+          from <span className="font-semibold num">110917</span> to <span className="font-semibold num">101017</span>.
         </div>
       </SectionCard>
 
       {/* 6. Remarks */}
-      <SectionCard id="notes" title="6. Important Notes" subtitle="ማስታወሻ — remarks from the manual worth keeping in mind day to day">
+      <SectionCard id="notes" title="6. Important Notes" subtitle="Remarks from the manual worth keeping in mind day to day">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {remarks.map((r) => (
             <div key={r.title} className="flex gap-2.5 rounded-md border border-border-tertiary bg-bg-secondary p-3">
@@ -226,7 +226,7 @@ export function CashRegisterManualPage() {
               </div>
               <div>
                 <div className="text-[12px] font-semibold text-text-primary">{r.title}</div>
-                <div className="text-[11.5px] text-text-secondary mt-0.5">{r.body}</div>
+                <div className="text-[12px] text-text-secondary mt-0.5">{r.body}</div>
               </div>
             </div>
           ))}
@@ -234,9 +234,9 @@ export function CashRegisterManualPage() {
       </SectionCard>
 
       {/* 7. ASCII / name entry reference + live encoder */}
-      <SectionCard id="ascii" title="7. Name Entry Codes" subtitle="የሚሸጡ እቃዎችን ስም ለማስገባት የሚያገለግል ኮድ — how each letter/number is typed when naming an item">
+      <SectionCard id="ascii" title="7. Name Entry Codes" subtitle="How each letter and number is typed when naming an item">
         <div className="rounded-lg border border-border-tertiary bg-bg-primary p-3">
-          <div className="text-[11px] font-semibold text-text-secondary uppercase tracking-wide mb-2 flex items-center gap-1.5">
+          <div className="text-[12px] font-semibold text-text-secondary mb-2 flex items-center gap-1.5">
             <Search size={13} /> Try it — type a name, see the exact keys to press
           </div>
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="e.g. GREEN TEA" className="mb-3" />
@@ -250,7 +250,7 @@ export function CashRegisterManualPage() {
             />
           </div>
           {encoded.some((e) => !e.code) && (
-            <div className="text-[11px] text-danger-text mt-2">
+            <div className="text-[12px] text-danger-text mt-2">
               One or more characters don't have a known key mapping — check spelling or use an allowed symbol.
             </div>
           )}
@@ -265,11 +265,11 @@ export function CashRegisterManualPage() {
           ].map(([label, code]) => (
             <div key={label} className="rounded-md bg-bg-secondary px-2 py-1.5 text-center">
               <div className="text-[12px] font-semibold text-text-primary">{label}</div>
-              <div className="text-[10.5px] font-mono text-text-tertiary">{code}</div>
+              <div className="text-[12px] num text-text-tertiary">{code}</div>
             </div>
           ))}
         </div>
-        <p className="text-[11px] text-text-tertiary">
+        <p className="text-[12px] text-text-tertiary">
           Digits 4, 6, 7, 8 (34/36/37/38) follow the same 30 + digit pattern confirmed by the other digits in the manual, and aren't
           printed explicitly in the source table. A few of the less common symbol codes are read from a partially worn scan —
           double-check those specific ones (?, ", *, \) against the physical machine if you need them.

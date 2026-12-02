@@ -61,7 +61,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <div
                 key={t.id}
                 role="status"
-                className={`flex items-center gap-2 px-3 py-2.5 rounded-md border text-[12px] font-medium shadow-lg max-w-xs ${TYPE_CLASSES[t.type]}`}
+                className={`flex items-center gap-2.5 px-3.5 py-3 rounded-md border text-[13px] font-medium shadow-md max-w-sm ${TYPE_CLASSES[t.type]}`}
               >
                 <Icon size={15} className="shrink-0" />
                 {t.message}

@@ -11,21 +11,21 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<Variant, string> = {
-  primary: 'bg-gradient-to-b from-brand-600 to-brand-700 text-white border border-brand-800 hover:from-brand-500 hover:to-brand-600 shadow-md',
-  default: 'bg-bg-primary text-text-primary border border-border-secondary hover:bg-bg-secondary shadow-sm',
-  danger: 'bg-danger-bg text-danger-text border border-danger-border hover:brightness-95',
-  ghost: 'bg-transparent text-text-secondary border border-transparent hover:bg-bg-secondary',
+  primary: 'bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900 shadow-[inset_0_-1px_0_rgba(0,0,0,0.2)]',
+  default: 'bg-bg-primary text-text-primary border border-border-secondary hover:border-border-primary hover:bg-bg-secondary',
+  danger: 'bg-bg-primary text-danger-text border border-danger-border hover:bg-danger-bg',
+  ghost: 'bg-transparent text-text-secondary hover:bg-bg-secondary hover:text-text-primary',
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: 'h-8 px-2.5 text-xs rounded-md gap-1.5',
-  md: 'h-10 px-3.5 text-[13px] rounded-lg gap-2',
+  sm: 'h-8 px-3 text-[12.5px] rounded-[6px] gap-1.5',
+  md: 'h-10 px-4 text-[13.5px] rounded-md gap-2',
 };
 
 export function Button({ variant = 'default', size = 'md', loading, disabled, className = '', children, ...rest }: ButtonProps) {
   return (
     <button
-      className={`inline-flex items-center justify-center font-semibold whitespace-nowrap transition-all disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 active:scale-[0.98] ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center font-medium whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       disabled={disabled || loading}
       {...rest}
     >

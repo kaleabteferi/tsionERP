@@ -31,7 +31,7 @@ export function ReportSalesModal({ delivery, onClose }: { delivery: Delivery; on
 
   return (
     <Modal title={`Report sales — ${delivery.fs_number}`} onClose={onClose} size="sm">
-      <div className="text-[12px] text-text-secondary mb-3">Delivered: <span className="font-semibold text-text-primary">{fmtN(delivery.qty_delivered)} KG</span></div>
+      <div className="text-[12px] text-text-secondary mb-3"><div className="font-semibold text-text-primary">{delivery.supermarket_name}{delivery.supermarket_branch ? ` — ${delivery.supermarket_branch}` : ''}{delivery.supermarket_code ? ` (${delivery.supermarket_code})` : ''}</div>Delivered: <span className="font-semibold text-text-primary">{fmtN(delivery.qty_delivered)} KG</span></div>
       <form onSubmit={onSubmit}>
         <FormField label="Total sold to date (KG)" required error={exceedsDelivered ? 'Sold + returned cannot exceed delivered quantity' : undefined}>
           <Input type="number" min="0" step="0.01" required autoFocus value={sold} onChange={(e) => setSold(e.target.value)} />

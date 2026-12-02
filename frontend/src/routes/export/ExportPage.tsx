@@ -48,14 +48,14 @@ export function ExportPage() {
       )}
 
       <div>
-        <h2 className="text-[13px] font-semibold text-text-primary mb-2">Excel exports (.xlsx)</h2>
+        <h2 className="text-[14.5px] font-semibold text-text-primary tracking-[-0.01em] mb-2">Excel exports (.xlsx)</h2>
         <Card className="p-0 overflow-hidden">
           {XLSX_EXPORTS.map((e) => <ExportRow key={e.path} label={e.label} path={e.path} icon={FileSpreadsheet} disabled={!isConnected} />)}
         </Card>
       </div>
 
       <div>
-        <h2 className="text-[13px] font-semibold text-text-primary mb-2">CSV exports</h2>
+        <h2 className="text-[14.5px] font-semibold text-text-primary tracking-[-0.01em] mb-2">CSV exports</h2>
         <Card className="p-0 overflow-hidden">
           {CSV_EXPORTS.map((e) => <ExportRow key={e.path} label={e.label} path={e.path} icon={FileText} disabled={!isConnected} />)}
         </Card>

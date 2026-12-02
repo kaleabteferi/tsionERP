@@ -60,7 +60,7 @@ export function DeliveriesPage() {
     let rows = deliveries ?? [];
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      rows = rows.filter((d) => d.fs_number.toLowerCase().includes(q) || d.supermarket_name?.toLowerCase().includes(q));
+      rows = rows.filter((d) => d.fs_number.toLowerCase().includes(q) || d.supermarket_name?.toLowerCase().includes(q) || d.supermarket_branch?.toLowerCase().includes(q) || d.supermarket_code?.toLowerCase().includes(q));
     }
     if (statusFilter !== 'all') {
       rows = rows.filter((d) => {
@@ -109,7 +109,7 @@ export function DeliveriesPage() {
       <div className="flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <Input className="pl-8" placeholder="Search by FS# or supermarket…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input className="pl-8" placeholder="Search by FS#, supermarket or branch…" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="w-auto">
           <option value="all">All statuses</option>
@@ -150,9 +150,10 @@ export function DeliveriesPage() {
               const status = deliveryStatus(d);
               return (
                 <Tr key={d.id}>
-                  <Td className="font-mono text-[11px]">{d.fs_number}</Td>
+                  <Td className="font-medium text-[12.5px]">{d.fs_number}</Td>
                   <Td>
                     <Link to={`/supermarkets/${d.supermarket_id}`} className="hover:text-brand-700">{d.supermarket_name}</Link>
+                    <div className="text-[12px] text-text-tertiary">{[d.supermarket_branch, d.supermarket_code].filter(Boolean).join(' · ')}</div>
                   </Td>
                   <Td numeric align="right">{fmtN(d.qty_delivered)} KG</Td>
                   <Td className="min-w-[150px]">

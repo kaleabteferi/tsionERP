@@ -1,56 +1,73 @@
+/*
+  Tsion ERP — design tokens
+  ─────────────────────────
+  Paddy & Grain. The working colour is a deep paddy green (the field the
+  rice comes from); parboiled-grain amber marks the current place and
+  highlights; letterhead crimson is kept only for the brand seal, so it
+  stays tied to the printed stamp. The canvas is a cool rice-husk white.
+
+  Token NAMES are unchanged from the previous theme so every page picks up
+  the new look without per-page rewrites.
+*/
 :root {
-  /* Brand — #8B1A1A is on printed letterheads, keep it as the anchor (700) */
-  --brand-50: #fdf5f5;
-  --brand-100: #fbe8e7;
-  --brand-200: #f5c7c5;
-  --brand-300: #e79c98;
-  --brand-400: #d16d67;
-  --brand-500: #b8433d;
-  --brand-600: #a52020;
-  --brand-700: #8b1a1a;
-  --brand-800: #6f1515;
-  --brand-900: #551010;
+  /* Working colour — paddy green (brand-* keeps its old name) */
+  --brand-50: #eef4f0;
+  --brand-100: #d9e8de;
+  --brand-200: #b3d0bd;
+  --brand-300: #84b096;
+  --brand-400: #558d6f;
+  --brand-500: #356f53;
+  --brand-600: #285a43;
+  --brand-700: #1f4636;
+  --brand-800: #18362a;
+  --brand-900: #10241c;
 
-  /* Dark sidebar surface — same hue family as brand, very low lightness,
-     so the sidebar reads as "part of the brand" rather than a generic
-     neutral charcoal bolted onto a red accent. */
-  --surface-900: #1c1512;
-  --surface-800: #241a16;
-  --surface-700: #2f231e;
-  --surface-border: #3a2b24;
-  --surface-text: #f3ece8;
-  --surface-text-secondary: #b8a99f;
-  --surface-text-tertiary: #8a7a70;
+  /* Grain amber — active markers and highlights, never body text */
+  --grain-100: #f7edd6;
+  --grain-300: #e3be6c;
+  --grain-500: #b8862b;
+  --grain-700: #7d5a17;
 
-  /* Neutrals — content canvas, warm off-white (ties to the brand without
-     competing with it) */
+  /* Seal crimson — the printed letterhead/stamp colour */
+  --seal: #8b1a1a;
+
+  /* Navigation surface — deep paddy */
+  --surface-900: #12231c;
+  --surface-800: #192e25;
+  --surface-700: #223a2f;
+  --surface-border: #2c463a;
+  --surface-text: #eaf0ea;
+  --surface-text-secondary: #a8b9ae;
+  --surface-text-tertiary: #7a8f82;
+
+  /* Canvas and content */
   --color-bg-primary: #ffffff;
-  --color-bg-secondary: #f7f5f2;
-  --color-bg-tertiary: #f0ede8;
-  --color-text-primary: #211c19;
-  --color-text-secondary: #6b6259;
-  --color-text-tertiary: #a39a90;
-  --color-border-primary: #cfc6bc;
-  --color-border-secondary: #e2dbd2;
-  --color-border-tertiary: #ece6de;
+  --color-bg-secondary: #f4f6f2;
+  --color-bg-tertiary: #eaeee8;
+  --color-text-primary: #16201b;
+  --color-text-secondary: #55625b;
+  --color-text-tertiary: #87938c;
+  --color-border-primary: #c3ccc5;
+  --color-border-secondary: #d6ddd7;
+  --color-border-tertiary: #e3e8e3;
 
-  /* Semantic — subtle-bg / text pairs, 3rd step (border) added for badges */
-  --color-success-bg: #e8f5ed;
-  --color-success-text: #1d6b3a;
-  --color-success-border: #bfe3cc;
-  --color-warning-bg: #fef6e4;
-  --color-warning-text: #8a5a00;
-  --color-warning-border: #f6e2ab;
-  --color-danger-bg: #fdecea;
-  --color-danger-text: #9b2320;
-  --color-danger-border: #f3c6c2;
-  --color-info-bg: #e8f0fe;
-  --color-info-text: #1a4e8c;
-  --color-info-border: #bcd6f7;
+  /* Semantic — success leans yellow-green so it never reads as the brand */
+  --color-success-bg: #ecf5e2;
+  --color-success-text: #3d6b14;
+  --color-success-border: #c9e1b0;
+  --color-warning-bg: #fbf1da;
+  --color-warning-text: #85570a;
+  --color-warning-border: #efd79d;
+  --color-danger-bg: #fbe9e7;
+  --color-danger-text: #a3221d;
+  --color-danger-border: #f2c3bf;
+  --color-info-bg: #e7eff7;
+  --color-info-text: #1f4e7a;
+  --color-info-border: #bfd3e8;
 
   /* Type */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-  --font-mono: 'SF Mono', 'Fira Code', Consolas, monospace;
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Schibsted Grotesk Variable', system-ui, sans-serif;
 
   /* Spacing (4px grid) */
   --space-1: 4px;
@@ -61,26 +78,55 @@
   --space-8: 32px;
   --space-12: 48px;
 
-  /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  /* Radii — small for controls, larger for containers */
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
-  /* Elevation — real shadows, not just borders */
-  --shadow-sm: 0 1px 2px rgba(28, 21, 18, 0.05), 0 1px 1px rgba(28, 21, 18, 0.04);
-  --shadow-md: 0 4px 12px rgba(28, 21, 18, 0.08), 0 1px 3px rgba(28, 21, 18, 0.06);
-  --shadow-lg: 0 12px 32px rgba(28, 21, 18, 0.14), 0 2px 6px rgba(28, 21, 18, 0.08);
+  /* Elevation is reserved for things that float (menus, modals, toasts);
+     resting content is separated by borders. */
+  --shadow-sm: 0 1px 0 rgba(18, 35, 28, 0.04);
+  --shadow-md: 0 6px 16px rgba(18, 35, 28, 0.1), 0 1px 3px rgba(18, 35, 28, 0.08);
+  --shadow-lg: 0 18px 44px rgba(18, 35, 28, 0.18), 0 3px 8px rgba(18, 35, 28, 0.1);
 
-  --nav-width: 232px;
+  --nav-width: 240px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--color-bg-tertiary);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* Schibsted's tabular mode widens commas ("68 ,250"), which reads worse
+   than the slight misalignment of proportional digits in right-aligned
+   columns — so numeric cells use lining figures instead. */
+.num {
+  font-variant-numeric: lining-nums proportional-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-400);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--grain-100);
+  color: var(--color-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

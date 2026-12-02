@@ -6,10 +6,17 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- ─────────────────────────────────────────────
 -- SUPERMARKETS
 -- ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS supermarket_groups (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name VARCHAR(150) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_supermarket_groups_name ON supermarket_groups (lower(btrim(name)));
 CREATE TABLE IF NOT EXISTS supermarkets (
   id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   code          VARCHAR(20) UNIQUE NOT NULL,
   name          VARCHAR(150) NOT NULL,
+  group_id      UUID REFERENCES supermarket_groups(id),
   branch        VARCHAR(150),
   tin           VARCHAR(30),
   contact_name  VARCHAR(100),
@@ -25,6 +32,7 @@ CREATE TABLE IF NOT EXISTS supermarkets (
   created_at    TIMESTAMPTZ DEFAULT NOW(),
   updated_at    TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE supermarkets ADD COLUMN IF NOT EXISTS group_id UUID REFERENCES supermarket_groups(id);
 
 -- ─────────────────────────────────────────────
 -- PRICING
@@ -133,6 +141,17 @@ CREATE TABLE IF NOT EXISTS payments (
   reference_no  VARCHAR(100),
   notes         TEXT,
   created_at    TIMESTAMPTZ DEFAULT NOW()
+);
+-- Planned actions are independent of recorded deliveries and payments.
+CREATE TABLE IF NOT EXISTS outlet_followups (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  supermarket_id UUID NOT NULL REFERENCES supermarkets(id),
+  kind VARCHAR(20) NOT NULL CHECK (kind IN ('payment', 'delivery')),
+  scheduled_date DATE NOT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  completed BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 INSERT INTO id_sequences (name, next_val)
   SELECT 'payment_ref', COALESCE(MAX(CAST(REGEXP_REPLACE(ref, '\D', '', 'g') AS INTEGER)), 0)

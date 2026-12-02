@@ -1,5 +1,6 @@
 export interface Supermarket {
   id: string;
+  group_id: string | null;
   code: string;
   name: string;
   branch: string | null;
@@ -17,6 +18,12 @@ export interface Supermarket {
   consignment_stock?: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface SupermarketGroup {
+  id: string;
+  name: string;
+  branch_count: number;
 }
 
 export interface SupermarketDetail extends Supermarket {
@@ -48,6 +55,7 @@ export interface Payment {
   ref: string;
   supermarket_id: string;
   supermarket_name?: string;
+  supermarket_branch?: string;
   supermarket_code?: string;
   amount: number;
   payment_date: string;
@@ -116,6 +124,8 @@ export interface CompanyInfo {
   address: string;
   tin: string;
   tagline: string;
+  vatMode: 'inclusive' | 'exclusive' | 'exempt' | 'none';
+  vatRate: number;
 }
 
 export interface Attachment {

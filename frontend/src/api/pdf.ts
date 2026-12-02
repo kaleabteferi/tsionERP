@@ -7,6 +7,8 @@ export interface SalesReceiptOptions {
   fs_no?: string;
   doc_date?: string;
   bw?: boolean;
+  copy?: 'original' | 'copy';
+  mrc?: string;
 }
 
 function salesReceiptQuery(opts: SalesReceiptOptions = {}): string {
@@ -17,6 +19,8 @@ function salesReceiptQuery(opts: SalesReceiptOptions = {}): string {
   if (opts.fs_no) q.set('fs_no', opts.fs_no);
   if (opts.doc_date) q.set('doc_date', opts.doc_date);
   if (opts.bw) q.set('bw', '1');
+  if (opts.copy) q.set('copy', opts.copy);
+  if (opts.mrc) q.set('mrc', opts.mrc);
   const qs = q.toString();
   return qs ? `?${qs}` : '';
 }
@@ -42,7 +46,8 @@ export interface DeliveryOrderInput {
 // with a top-level navigation even cross-origin (SameSite=Lax), so no fetch
 // dance is needed for these.
 export const pdfApi = {
-  deliveryNoteUrl: (deliveryId: string) => `${BASE_URL}/pdf/delivery-note/${deliveryId}`,
+  deliveryNoteUrl: (deliveryId: string, opts?: { copy?: 'original' | 'copy'; bw?: boolean }) =>
+    `${BASE_URL}/pdf/delivery-note/${deliveryId}${salesReceiptQuery(opts)}`,
   salesReceiptUrl: (deliveryId: string, opts?: SalesReceiptOptions) =>
     `${BASE_URL}/pdf/sales-receipt/${deliveryId}${salesReceiptQuery(opts)}`,
   salesReceiptAttachmentUrl: (deliveryId: string, opts?: SalesReceiptOptions) =>

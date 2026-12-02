@@ -36,6 +36,7 @@ app.use('/api/supermarkets', require('./routes/supermarkets'));
 app.use('/api/inventory',    require('./routes/inventory'));
 app.use('/api/deliveries',   require('./routes/deliveries'));
 app.use('/api/payments',     require('./routes/payments'));
+app.use('/api/followups',    require('./routes/followups'));
 app.use('/api/reports',      require('./routes/reports'));
 app.use('/api/pdf',          require('./routes/pdf'));
 app.use('/api/export',       require('./routes/export'));

@@ -24,6 +24,8 @@ RUN npm ci --omit=dev
 
 WORKDIR /app
 COPY backend ./backend
+# Company stamp used on letters (referenced as ../../assets from backend/routes)
+COPY assets ./assets
 COPY --from=frontend-build /app/frontend/dist ./frontend/dist
 
 ENV NODE_ENV=production
