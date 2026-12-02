@@ -24,7 +24,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <BrowserRouter>
+        <BrowserRouter basename="/tsionERP">
           <AuthProvider>
             <ConnectionStatusProvider>
               <Routes>
