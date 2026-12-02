@@ -44,7 +44,7 @@ export function LoginPage() {
           <div className="absolute -left-14 top-28 h-52 w-52 rounded-full border border-[#d7c38f]/10" />
 
           <div className="relative z-10 w-full max-w-[760px] text-center">
-            <img src="/tsion-logo.svg" alt="Tsion Parboiled Brown Rice" className="mx-auto w-full max-w-[680px]" />
+            <img src={`${import.meta.env.BASE_URL}tsion-logo.svg`} alt="Tsion Parboiled Brown Rice" className="mx-auto w-full max-w-[680px]" />
             <div className="mx-auto mt-5 h-px w-28 bg-gradient-to-r from-transparent via-[#d7b96a] to-transparent" />
             <p className="mx-auto mt-6 max-w-xl text-[15px] leading-7 text-[#eadfc8]/75">
               Delivery, inventory, credit and sales management for Tsion Parboiled Brown Rice.
@@ -59,7 +59,7 @@ export function LoginPage() {
         <section className="flex items-center justify-center px-5 py-10 sm:px-10">
           <div className="w-full max-w-[390px]">
             <div className="mb-10 text-center lg:text-left">
-              <img src="/tsion-logo.svg" alt="Tsion" className="mx-auto mb-7 w-[220px] lg:hidden" />
+              <img src={`${import.meta.env.BASE_URL}tsion-logo.svg`} alt="Tsion" className="mx-auto mb-7 w-[220px] lg:hidden" />
               <div className="hidden lg:block mb-8">
                 <div className="h-1 w-10 rounded-full bg-[#8e3827]" />
               </div>
