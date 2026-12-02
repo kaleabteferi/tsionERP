@@ -195,6 +195,11 @@ const supermarkets: Record<string, Handler> = {
         || db.outlet_followups.some((f) => f.supermarket_id === s.id);
       if (used) throw bad('This supermarket has deliveries, payments or follow-ups, so it can\'t be deleted. Set it to Inactive instead.');
       db.supermarkets = db.supermarkets.filter((x) => x.id !== s.id);
+      // Drop the parent supermarket too once its last branch is gone, so it
+      // doesn't linger in the "Supermarket" picker.
+      if (s.group_id && !db.supermarkets.some((x) => x.group_id === s.group_id)) {
+        db.supermarket_groups = db.supermarket_groups.filter((g) => g.id !== s.group_id);
+      }
       return { success: true };
     });
   },
