@@ -14,38 +14,7 @@ import { HttpError, readDb, mutate } from './store';
 import { latestPrice as latestPriceFor } from './routes';
 import { uuid } from './db';
 
-const ASSET_BASE = `${import.meta.env.BASE_URL}pdf-assets/`;
-const ASSETS = { regular: null, bold: null, stamp: null };
-let assetsLoading = null;
-
-async function fetchAsset(name, optional = false) {
-  try {
-    const res = await fetch(ASSET_BASE + name);
-    if (!res.ok) throw new Error(String(res.status));
-    return await res.arrayBuffer();
-  } catch (err) {
-    if (optional) return null;
-    throw new HttpError(0, `Couldn't load ${name} for the PDF. Check your connection.`);
-  }
-}
-
-let stampLoading = null;
-
-// Fonts are needed by every document; the stamp image only by the price
-// letter, so it's fetched on its own (it's the largest download).
-function loadAssets({ stamp = false } = {}) {
-  if (!assetsLoading) {
-    assetsLoading = Promise.all([
-      fetchAsset('NotoSansEthiopic_400Regular.ttf'),
-      fetchAsset('NotoSansEthiopic_700Bold.ttf'),
-    ]).then(([regular, bold]) => Object.assign(ASSETS, { regular, bold }))
-      .catch((err) => { assetsLoading = null; throw err; });
-  }
-  if (stamp && !stampLoading) {
-    stampLoading = fetchAsset('company-stamp.png', true).then((img) => { ASSETS.stamp = img; });
-  }
-  return Promise.all([assetsLoading, stamp ? stampLoading : null]);
-}
+import { ASSETS, loadAssets } from './pdfAssets';
 
 // ── Palette (matches the app) ────────────────────────────────────
 const CRIMSON = '#8B1A1A';   // letterhead / stamp colour

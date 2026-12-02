@@ -6,6 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#12231c" />
     <title>Tsion ERP</title>
+    <script>
+      // Apply the saved theme (or the system one) before the first paint, so
+      // dark mode never flashes white on load. Kept in sync with src/lib/theme.ts.
+      (function () {
+        var c = null;
+        try { c = localStorage.getItem('tsion-theme'); } catch (e) {}
+        var dark = c === 'dark' || (c !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#111714');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,6 +1,17 @@
 import { asApiCall } from './client';
-// The PDF library is large, so it's only downloaded the first time a document is made.
+import { loadAssets } from '../localApi/pdfAssets';
+// The PDF library is large, so it isn't part of the main bundle.
 const docs = () => import('../localApi/pdf');
+
+/**
+ * Starts downloading the PDF code and fonts in the background (they're about
+ * 1 MB together), so the first document opens quickly even on a slow phone
+ * connection. Called by pages that have PDF buttons; safe to call repeatedly.
+ */
+export function preloadPdf() {
+  docs().catch(() => {});
+  loadAssets().catch(() => {});
+}
 
 export interface SalesReceiptOptions {
   adjust_kg?: number;

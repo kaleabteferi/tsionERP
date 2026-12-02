@@ -1,0 +1,189 @@
+/*
+  Dark theme overrides for the stylesheets that use fixed colours
+  (dashboard, follow-up calendar, delivery and outlet forms).
+  Every rule is scoped to :root[data-theme='dark'], so light mode is untouched.
+*/
+
+/* ── Operations dashboard ─────────────────────────────────────────── */
+:root[data-theme='dark'] .ops { --ops-ink: #e5ebe6; --ops-muted: #8f9a93; color: var(--ops-ink); }
+:root[data-theme='dark'] .ops-date,
+:root[data-theme='dark'] .ops-eyebrow,
+:root[data-theme='dark'] .ops-hero p,
+:root[data-theme='dark'] .ops-live,
+:root[data-theme='dark'] .ops-card-heading p,
+:root[data-theme='dark'] .ops-note,
+:root[data-theme='dark'] .ops-caption,
+:root[data-theme='dark'] .ops-empty,
+:root[data-theme='dark'] .ops-stock-sold,
+:root[data-theme='dark'] .ops-stock-legend div > span,
+:root[data-theme='dark'] .ops-outlet-name span,
+:root[data-theme='dark'] .ops-outlet-stat small,
+:root[data-theme='dark'] .ops-outlet-stat span,
+:root[data-theme='dark'] .ops-outlet-status small,
+:root[data-theme='dark'] .ops-rank-number,
+:root[data-theme='dark'] .ops-rank-label span,
+:root[data-theme='dark'] .ops-delivery div span,
+:root[data-theme='dark'] .ops-section-heading h2 span,
+:root[data-theme='dark'] .ops-stock-legend small { color: #8f9a93; }
+:root[data-theme='dark'] .ops-date-separator { color: #4a554f; }
+:root[data-theme='dark'] .ops-period { color: #c3d97a; }
+
+:root[data-theme='dark'] .ops-primary,
+:root[data-theme='dark'] .ops-plan-link,
+:root[data-theme='dark'] .ops-error button { background: #d9ea8a; color: #1b1e17; }
+:root[data-theme='dark'] .ops-primary:hover,
+:root[data-theme='dark'] .ops-plan-link:hover { background: #e6f2a8; }
+
+/* Metric tiles: keep each tile's hue, as a deep tint. */
+:root[data-theme='dark'] .ops-metric { color: #e5ebe6; }
+:root[data-theme='dark'] .ops-metric:hover { box-shadow: 0 12px 24px #00000066; }
+:root[data-theme='dark'] .ops-metric-dark { background: linear-gradient(135deg, #2c3a2a, #1d2820); box-shadow: inset 0 0 0 1px #3a4a37; }
+:root[data-theme='dark'] .ops-metric-lemon { background: linear-gradient(135deg, #2f3518, #262b14); }
+:root[data-theme='dark'] .ops-metric-lilac { background: linear-gradient(135deg, #2e2638, #241e2d); }
+:root[data-theme='dark'] .ops-metric-mint { background: linear-gradient(135deg, #1d2f27, #17261f); }
+:root[data-theme='dark'] .ops-metric-top { color: #a9b4ac; }
+:root[data-theme='dark'] .ops-icon { background: #ffffff14; color: #cfd8cf; }
+:root[data-theme='dark'] .ops-metric-dark .ops-icon { background: #d9ea8a; color: #222; }
+
+/* Cards and lists */
+:root[data-theme='dark'] .ops-card,
+:root[data-theme='dark'] .ops-error { background: #18201c; border-color: #27312c; }
+:root[data-theme='dark'] .ops-round-icon { border-color: #2f3a34; color: #9aa69e; }
+:root[data-theme='dark'] .ops-tabs button { background: #222c27; color: #a3aea7; }
+:root[data-theme='dark'] .ops-tabs button:hover { background: #2b3731; }
+:root[data-theme='dark'] .ops-tabs button.is-active { background: #d9ea8a; color: #1b1e17; }
+:root[data-theme='dark'] .ops-outlets,
+:root[data-theme='dark'] .ops-outlet,
+:root[data-theme='dark'] .ops-collection-row,
+:root[data-theme='dark'] .ops-stock-sold { border-color: #26302b; }
+:root[data-theme='dark'] .ops-avatar { background: #24321f; color: #b6cd86; }
+:root[data-theme='dark'] .ops-outlet-name:hover strong { color: #c3d97a; }
+:root[data-theme='dark'] .ops-status-red { background: #3a1f1b; color: #f0998c; }
+:root[data-theme='dark'] .ops-status-amber { background: #352c14; color: #e4c063; }
+:root[data-theme='dark'] .ops-status-green { background: #1f2f19; color: #a5d07d; }
+:root[data-theme='dark'] .ops-note span { border-color: #3a4640; }
+
+/* "Next run" planner */
+:root[data-theme='dark'] .ops-plan { background: linear-gradient(145deg, #2c2638 0%, #231d2e 100%); }
+:root[data-theme='dark'] .ops-plan-top,
+:root[data-theme='dark'] .ops-plan > p,
+:root[data-theme='dark'] .ops-plan-number small { color: #b3a8c2; }
+:root[data-theme='dark'] .ops-plan-icon { background: #ffffff14; }
+:root[data-theme='dark'] .ops-plan-spark { color: #b89be0; }
+:root[data-theme='dark'] .ops-plan-inner { background: #ffffff0f; }
+:root[data-theme='dark'] .ops-plan-inner div span,
+:root[data-theme='dark'] .ops-plan-inner label,
+:root[data-theme='dark'] .ops-plan-inner label span { color: #a89fb3; }
+:root[data-theme='dark'] .ops-plan-inner input { background: #1b1722; border-color: #463d52; color: #ece6f3; }
+
+/* Stock, rankings, collections, deliveries */
+:root[data-theme='dark'] .ops-stock-bar { background: #26302b; }
+:root[data-theme='dark'] .ops-stock-bar span:first-child,
+:root[data-theme='dark'] .ops-stock-legend i { background: #6fae8b; }
+:root[data-theme='dark'] .ops-stock-sold strong { color: #cfd8d1; }
+:root[data-theme='dark'] .ops-text-link { color: #b6cd86; }
+:root[data-theme='dark'] .ops-text-link:hover { color: #e1efb1; }
+:root[data-theme='dark'] .ops-collection-icon { background: #222d1e; color: #a9bf86; }
+:root[data-theme='dark'] .ops-call { background: #222a26; color: #a3ad9c; }
+:root[data-theme='dark'] .ops-rank-bar { background: #26302b; }
+:root[data-theme='dark'] .ops-delivery { background: #1e2823; }
+:root[data-theme='dark'] .ops-delivery:hover { background: #25312b; }
+:root[data-theme='dark'] .ops-delivery-icon { background: #2a3530; color: #a9bf86; }
+:root[data-theme='dark'] .ops-delivery small { color: #a9bf86; }
+
+/* ── Follow-up calendar ───────────────────────────────────────────── */
+:root[data-theme='dark'] .fc-card { background: linear-gradient(135deg, #18201c 10%, #1a231e 100%); border-color: #27312c; box-shadow: none; }
+:root[data-theme='dark'] .fc-eyebrow,
+:root[data-theme='dark'] .fc-agenda-top > div > span,
+:root[data-theme='dark'] .fc-header p,
+:root[data-theme='dark'] .fc-weekday,
+:root[data-theme='dark'] .fc-legend,
+:root[data-theme='dark'] .fc-item-copy p,
+:root[data-theme='dark'] .fc-item-copy a,
+:root[data-theme='dark'] .fc-empty,
+:root[data-theme='dark'] .fc-footer,
+:root[data-theme='dark'] .fc-suggestions > div span,
+:root[data-theme='dark'] .fc-suggestions button span { color: #8f9a93; }
+:root[data-theme='dark'] .fc-header h2 span { color: #c3d97a; }
+:root[data-theme='dark'] .fc-add { background: #d9ea8a; color: #1b1e17; }
+:root[data-theme='dark'] .fc-add:hover { background: #e6f2a8; }
+:root[data-theme='dark'] .fc-calendar { background: linear-gradient(150deg, #1d2a1f, #19231d); border-color: #27312c; }
+:root[data-theme='dark'] .fc-month button,
+:root[data-theme='dark'] .fc-item-actions button,
+:root[data-theme='dark'] .fc-item-actions a,
+:root[data-theme='dark'] .fc-legend button { background: #26302b; color: #b7c2ba; }
+:root[data-theme='dark'] .fc-month button:hover,
+:root[data-theme='dark'] .fc-item-actions button:hover,
+:root[data-theme='dark'] .fc-item-actions a:hover { background: #33452c; }
+:root[data-theme='dark'] .fc-legend button { color: #b6cd86; }
+:root[data-theme='dark'] .fc-day { color: #c9d2cb; }
+:root[data-theme='dark'] .fc-day:hover { background: #26352a; }
+:root[data-theme='dark'] .fc-day.is-today { box-shadow: inset 0 0 0 1px #6f8a58; }
+:root[data-theme='dark'] .fc-day.is-selected { background: #d9ea8a; color: #1b1e17; }
+:root[data-theme='dark'] .fc-count { background: #222c27; color: #a3aea7; }
+:root[data-theme='dark'] .fc-item { background: #1e2823; border-color: #27312c; }
+:root[data-theme='dark'] .fc-item-icon.payment { background: #2e2638; color: #c2a8de; }
+:root[data-theme='dark'] .fc-item-icon.delivery { background: #23321d; color: #a9cc84; }
+:root[data-theme='dark'] .fc-item-copy small { color: #a9cc84; }
+:root[data-theme='dark'] .fc-due { background: linear-gradient(120deg, #2a2434, #251f2d); color: #b3a8c2; }
+:root[data-theme='dark'] .fc-due strong,
+:root[data-theme='dark'] .fc-due-list strong { color: #ddd4e8; }
+:root[data-theme='dark'] .fc-due-list span,
+:root[data-theme='dark'] .fc-due-list p { color: #a89fb3; }
+:root[data-theme='dark'] .fc-due-list button:hover { background: #ffffff0f; }
+:root[data-theme='dark'] .fc-footer { border-color: #27312c; }
+:root[data-theme='dark'] .fc-error { color: #f08b80; }
+:root[data-theme='dark'] .fc-form-intro { background: #1d2a1f; color: #b3c4a8; }
+:root[data-theme='dark'] .fc-suggestions button { background: #1e2823; border-color: #27312c; }
+:root[data-theme='dark'] .fc-suggestions button:hover { background: #25312b; }
+:root[data-theme='dark'] .fc-suggestions button small { color: #a9cc84; }
+
+/* ── Delivery form ────────────────────────────────────────────────── */
+:root[data-theme='dark'] .delivery-form { color: #e5ebe6; }
+:root[data-theme='dark'] .delivery-intro { background: linear-gradient(120deg, #1f2b18, #261f2e); }
+:root[data-theme='dark'] .delivery-intro-icon { background: #33452a; color: #c3d99f; }
+:root[data-theme='dark'] .delivery-kicker { color: #a9bf86 !important; }
+:root[data-theme='dark'] .delivery-intro p,
+:root[data-theme='dark'] .delivery-section-title p,
+:root[data-theme='dark'] .delivery-empty,
+:root[data-theme='dark'] .delivery-option-copy small,
+:root[data-theme='dark'] .delivery-code,
+:root[data-theme='dark'] .delivery-summary > div,
+:root[data-theme='dark'] .delivery-summary p { color: #8f9a93; }
+:root[data-theme='dark'] .delivery-section-title div > span { border-color: #313c36; color: #8f9a93; }
+:root[data-theme='dark'] .delivery-search { background: #1e2823; border-color: #313c36; color: #8f9a93; }
+:root[data-theme='dark'] .delivery-search:focus-within { border-color: #6f8a58; box-shadow: 0 0 0 3px #2a3a24; }
+:root[data-theme='dark'] .delivery-search input { color: #e5ebe6; }
+:root[data-theme='dark'] .delivery-search input::placeholder { color: #6f7b74; }
+:root[data-theme='dark'] .delivery-option { border-color: #27312c; }
+:root[data-theme='dark'] .delivery-option:hover { background: #1e2823; }
+:root[data-theme='dark'] .delivery-option.is-selected { background: #1f2b1a; border-color: #5c7a45; }
+:root[data-theme='dark'] .delivery-option-icon { background: #222c27; color: #9aa69e; }
+:root[data-theme='dark'] .is-selected .delivery-option-icon { background: #2c3d25; color: #b6cd86; }
+:root[data-theme='dark'] .delivery-option-copy strong { color: #e5ebe6; }
+:root[data-theme='dark'] .delivery-option-copy > span { color: #b0bcb3; }
+:root[data-theme='dark'] .delivery-option-check { border-color: #3d4a43; }
+:root[data-theme='dark'] .delivery-empty button { color: #b6cd86; }
+:root[data-theme='dark'] .delivery-selected { background: #1f2b1a; color: #b6cd86; }
+:root[data-theme='dark'] .delivery-selected span span { color: #8f9a93; }
+:root[data-theme='dark'] .delivery-error { color: #f08b80; }
+:root[data-theme='dark'] .delivery-fields input,
+:root[data-theme='dark'] .delivery-fields textarea { border-color: #313c36; }
+:root[data-theme='dark'] .delivery-summary { background: #1e2823; border-color: #27312c; }
+:root[data-theme='dark'] .delivery-summary strong { color: #e5ebe6; }
+:root[data-theme='dark'] .delivery-summary p { border-color: #27312c; }
+
+/* ── Outlet (supermarket) form ────────────────────────────────────── */
+:root[data-theme='dark'] .outlet-form { color: #e5ebe6; }
+:root[data-theme='dark'] .outlet-hero { background: linear-gradient(120deg, #1f2b18, #261f2e); }
+:root[data-theme='dark'] .outlet-hero-icon { background: #33452a; color: #c3d99f; }
+:root[data-theme='dark'] .outlet-hero span { color: #a9bf86; }
+:root[data-theme='dark'] .outlet-hero p,
+:root[data-theme='dark'] .outlet-heading p { color: #8f9a93; }
+:root[data-theme='dark'] .outlet-section { border-color: #27312c; }
+:root[data-theme='dark'] .outlet-heading > span { background: #222c27; color: #a9bf86; }
+:root[data-theme='dark'] .outlet-form input,
+:root[data-theme='dark'] .outlet-form select,
+:root[data-theme='dark'] .outlet-form textarea { border-color: #313c36; }
+:root[data-theme='dark'] .outlet-form input::placeholder,
+:root[data-theme='dark'] .outlet-form textarea::placeholder { color: #6f7b74; }

@@ -92,6 +92,71 @@
   --nav-width: 240px;
 }
 
+/* Dark theme — set by data-theme="dark" on <html> (see index.html, which
+   applies the saved choice or the system preference before first paint). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* The lighter brand steps become dark tints (used as backgrounds); the
+     darker steps stay saturated enough for white button text. */
+  --brand-50: #16241d;
+  --brand-100: #1c3026;
+  --brand-200: #26432f;
+  --brand-300: #3b6a51;
+  --brand-400: #5c9a78;
+  --brand-500: #6fae8b;
+  --brand-600: #3a7d5b;
+  --brand-700: #2f6d4f;
+  --brand-800: #285e44;
+  --brand-900: #1f4d37;
+
+  --grain-100: #3a2f17;
+  --grain-300: #c9a24e;
+  --grain-500: #d29d3a;
+  --grain-700: #e8c27a;
+
+  --seal: #a3302a;
+
+  --surface-900: #0b1410;
+  --surface-800: #111c17;
+  --surface-700: #1a2a22;
+  --surface-border: #26382f;
+
+  --color-bg-primary: #18201c;
+  --color-bg-secondary: #1e2823;
+  --color-bg-tertiary: #111714;
+  --color-text-primary: #e5ebe6;
+  --color-text-secondary: #a8b4ac;
+  --color-text-tertiary: #7d8a83;
+  --color-border-primary: #3d4a43;
+  --color-border-secondary: #313c36;
+  --color-border-tertiary: #27312c;
+
+  --color-success-bg: #1c2b14;
+  --color-success-text: #9fd06b;
+  --color-success-border: #34501f;
+  --color-warning-bg: #2e2412;
+  --color-warning-text: #e7b75a;
+  --color-warning-border: #57431c;
+  --color-danger-bg: #331a18;
+  --color-danger-text: #f08b80;
+  --color-danger-border: #5e2a25;
+  --color-info-bg: #16222f;
+  --color-info-text: #8fb9e3;
+  --color-info-border: #2a4560;
+
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.6), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Brand-coloured text needs the light end of the scale on a dark canvas. */
+:root[data-theme='dark'] .text-brand-700,
+:root[data-theme='dark'] .text-brand-800,
+:root[data-theme='dark'] .hover\:text-brand-700:hover {
+  color: #8fcaa8;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }

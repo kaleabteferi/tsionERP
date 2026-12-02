@@ -15,7 +15,7 @@ export function AppShell() {
   useEffect(() => setMenuOpen(false), [pathname]);
 
   return (
-    <div className={`flex h-dvh overflow-hidden ${pathname === '/' ? 'bg-[#f2f3f0]' : 'bg-bg-tertiary'}`}>
+    <div className={`flex h-dvh overflow-hidden ${pathname === '/' ? 'bg-[#f2f3f0] dark:bg-bg-tertiary' : 'bg-bg-tertiary'}`}>
       {menuOpen && (
         <div
           className="fixed inset-0 z-30 bg-surface-900/40 backdrop-blur-[1px] md:hidden"

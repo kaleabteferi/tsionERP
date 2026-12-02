@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Tag, Truck, Receipt } from 'lucide-react';
 import { PriceLetterTab } from './tabs/PriceLetterTab';
 import { DeliveryOrderTab } from './tabs/DeliveryOrderTab';
 import { ReceiptsTab } from './tabs/ReceiptsTab';
+import { preloadPdf } from '../../api/pdf';
 
 type DocType = 'price-letter' | 'delivery-order' | 'receipts';
 
@@ -13,6 +14,7 @@ const TABS: Array<{ key: DocType; label: string; icon: typeof Tag }> = [
 ];
 
 export function DocumentsPage() {
+  useEffect(preloadPdf, []);
   const [tab, setTab] = useState<DocType>('price-letter');
 
   return (

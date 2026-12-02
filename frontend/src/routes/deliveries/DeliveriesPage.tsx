@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Plus, Truck, FileText, Receipt, ClipboardList, Trash2, MoreVertical } from 'lucide-react';
 import { useDeleteDelivery, useDeliveries } from '../../hooks/useDeliveries';
@@ -14,7 +14,7 @@ import { Dropdown, DropdownItem, DropdownDivider } from '../../components/ui/Dro
 import { useToast } from '../../components/ui/Toast';
 import { fmtN } from '../../lib/money';
 import { fmtDate } from '../../lib/dates';
-import { pdfApi } from '../../api/pdf';
+import { pdfApi, preloadPdf } from '../../api/pdf';
 import { openPdf } from '../../lib/openBlob';
 import { ApiError } from '../../api/client';
 import { DeliveryFormModal } from './DeliveryFormModal';
@@ -34,6 +34,7 @@ function deliveryStatus(d: Delivery): { label: string; tone: 'neutral' | 'warnin
 }
 
 export function DeliveriesPage() {
+  useEffect(preloadPdf, []);
   const { data: deliveries, isLoading } = useDeliveries();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
