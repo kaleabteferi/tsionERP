@@ -29,16 +29,22 @@ async function fetchAsset(name, optional = false) {
   }
 }
 
-function loadAssets() {
+let stampLoading = null;
+
+// Fonts are needed by every document; the stamp image only by the price
+// letter, so it's fetched on its own (it's the largest download).
+function loadAssets({ stamp = false } = {}) {
   if (!assetsLoading) {
     assetsLoading = Promise.all([
       fetchAsset('NotoSansEthiopic_400Regular.ttf'),
       fetchAsset('NotoSansEthiopic_700Bold.ttf'),
-      fetchAsset('company-stamp.png', true),
-    ]).then(([regular, bold, stamp]) => Object.assign(ASSETS, { regular, bold, stamp }))
+    ]).then(([regular, bold]) => Object.assign(ASSETS, { regular, bold }))
       .catch((err) => { assetsLoading = null; throw err; });
   }
-  return assetsLoading;
+  if (stamp && !stampLoading) {
+    stampLoading = fetchAsset('company-stamp.png', true).then((img) => { ASSETS.stamp = img; });
+  }
+  return Promise.all([assetsLoading, stamp ? stampLoading : null]);
 }
 
 // ── Palette (matches the app) ────────────────────────────────────
@@ -609,7 +615,7 @@ export async function priceChangeLetter(input) {
   const { new_price, old_price, effective_date, message_body, supermarket_ids, include_stamp } = input;
   const includeStamp = include_stamp !== false;
   if (!new_price || !effective_date) throw new HttpError(400, 'new_price and effective_date are required');
-  await loadAssets();
+  await loadAssets({ stamp: includeStamp });
 
   const db = await readDb();
   const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
