@@ -137,12 +137,6 @@ export interface Attachment {
   url: string;
 }
 
-export interface User {
-  id: string;
-  email: string;
-  name: string | null;
-}
-
 export interface ApiError {
   error: string;
 }

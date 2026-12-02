@@ -10,6 +10,8 @@ import { fmtEthiopian } from '../../../lib/ethiopianDate';
 import { fmtN } from '../../../lib/money';
 import { pdfApi, type SalesReceiptOptions } from '../../../api/pdf';
 import { metaApi } from '../../../api/meta';
+import { openPdf } from '../../../lib/openBlob';
+import { useToast } from '../../../components/ui/Toast';
 import type { Delivery } from '../../../types/api';
 
 interface ProductLine { name: string; qty: string }
@@ -22,6 +24,7 @@ const VAT_NOTE: Record<string, (rate: number) => string> = {
 };
 
 export function ReceiptsTab() {
+  const { toast } = useToast();
   const { data: deliveries } = useDeliveries();
   const { data: company } = useQuery({ queryKey: ['meta', 'company'], queryFn: metaApi.company, staleTime: Infinity });
   const [search, setSearch] = useState('');
@@ -191,15 +194,9 @@ export function ReceiptsTab() {
             </div>
 
             <div className="flex flex-wrap gap-2 pt-4 border-t border-border-tertiary">
-              <a href={pdfApi.salesReceiptUrl(selected.id, buildOptions())} target="_blank" rel="noreferrer">
-                <Button variant="primary"><Receipt size={15} /> Sales receipt</Button>
-              </a>
-              <a href={pdfApi.salesReceiptAttachmentUrl(selected.id, buildOptions())} target="_blank" rel="noreferrer">
-                <Button><Paperclip size={15} /> Fiscal receipt attachment</Button>
-              </a>
-              <a href={pdfApi.deliveryNoteUrl(selected.id, { copy, bw })} target="_blank" rel="noreferrer">
-                <Button><FileText size={15} /> Delivery note</Button>
-              </a>
+              <Button variant="primary" onClick={() => void openPdf(() => pdfApi.salesReceipt(selected.id, buildOptions()), toast)}><Receipt size={15} /> Sales receipt</Button>
+              <Button onClick={() => void openPdf(() => pdfApi.salesReceiptAttachment(selected.id, buildOptions()), toast)}><Paperclip size={15} /> Fiscal receipt attachment</Button>
+              <Button onClick={() => void openPdf(() => pdfApi.deliveryNote(selected.id, { copy, bw }), toast)}><FileText size={15} /> Delivery note</Button>
             </div>
           </div>
         )}

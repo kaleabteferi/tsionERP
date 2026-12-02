@@ -11,9 +11,11 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { fmtE, fmtN } from '../../lib/money';
 import { fmtDate } from '../../lib/dates';
-import { BASE_URL } from '../../api/client';
+import { useToast } from '../../components/ui/Toast';
+import { downloadExport } from '../../lib/openBlob';
 
 export function ReportsPage() {
+  const { toast } = useToast();
   const { data, isLoading } = useDashboard();
   const { data: payments } = usePayments();
   const { data: deliveries } = useDeliveries();
@@ -89,9 +91,7 @@ export function ReportsPage() {
       <div>
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-[14.5px] font-semibold text-text-primary tracking-[-0.01em]">Delivery performance</h2>
-          <a href={`${BASE_URL}/export/deliveries`}>
-            <Button size="sm"><Download size={13} /> Export</Button>
-          </a>
+          <Button size="sm" onClick={() => void downloadExport('/export/deliveries', toast)}><Download size={13} /> Export</Button>
         </div>
         {!deliveries?.length ? (
           <EmptyState title="No deliveries yet" />

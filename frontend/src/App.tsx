@@ -1,12 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './api/queryClient';
-import { AuthProvider } from './context/AuthContext';
 import { ConnectionStatusProvider } from './context/ConnectionStatusContext';
 import { ToastProvider } from './components/ui/Toast';
 import { AppShell } from './components/layout/AppShell';
-import { RequireAuth } from './components/layout/RequireAuth';
-import { LoginPage } from './routes/auth/LoginPage';
 import { OperationsDashboard } from './routes/dashboard/OperationsDashboard';
 import { SupermarketsPage } from './routes/supermarkets/SupermarketsPage';
 import { SupermarketDetailPage } from './routes/supermarkets/SupermarketDetailPage';
@@ -25,16 +22,12 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <BrowserRouter basename="/tsionERP">
-          <AuthProvider>
             <ConnectionStatusProvider>
               <Routes>
-                <Route path="/login" element={<LoginPage />} />
+                {/* No sign-in any more: old /login links land on the dashboard. */}
+                <Route path="/login" element={<Navigate to="/" replace />} />
                 <Route
-                  element={
-                    <RequireAuth>
-                      <AppShell />
-                    </RequireAuth>
-                  }
+                  element={<AppShell />}
                 >
                   <Route path="/" element={<OperationsDashboard />} />
                   <Route path="/supermarkets" element={<SupermarketsPage />} />
@@ -51,7 +44,6 @@ export default function App() {
                 </Route>
               </Routes>
             </ConnectionStatusProvider>
-          </AuthProvider>
         </BrowserRouter>
       </ToastProvider>
     </QueryClientProvider>

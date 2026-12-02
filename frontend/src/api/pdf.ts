@@ -1,4 +1,6 @@
-import { BASE_URL, postForBlob } from './client';
+import { asApiCall } from './client';
+// The PDF library is large, so it's only downloaded the first time a document is made.
+const docs = () => import('../localApi/pdf');
 
 export interface SalesReceiptOptions {
   adjust_kg?: number;
@@ -9,20 +11,6 @@ export interface SalesReceiptOptions {
   bw?: boolean;
   copy?: 'original' | 'copy';
   mrc?: string;
-}
-
-function salesReceiptQuery(opts: SalesReceiptOptions = {}): string {
-  const q = new URLSearchParams();
-  if (opts.adjust_kg !== undefined) q.set('adjust_kg', String(opts.adjust_kg));
-  if (opts.adjust_note) q.set('adjust_note', opts.adjust_note);
-  if (opts.product_lines?.length) q.set('product_lines', JSON.stringify(opts.product_lines));
-  if (opts.fs_no) q.set('fs_no', opts.fs_no);
-  if (opts.doc_date) q.set('doc_date', opts.doc_date);
-  if (opts.bw) q.set('bw', '1');
-  if (opts.copy) q.set('copy', opts.copy);
-  if (opts.mrc) q.set('mrc', opts.mrc);
-  const qs = q.toString();
-  return qs ? `?${qs}` : '';
 }
 
 export interface PriceChangeLetterInput {
@@ -42,20 +30,16 @@ export interface DeliveryOrderInput {
   notes?: string;
 }
 
-// GET-based document routes open directly in a new tab — cookies travel
-// with a top-level navigation even cross-origin (SameSite=Lax), so no fetch
-// dance is needed for these.
+// Every document is generated in the browser and returned as a PDF Blob.
+// Open a blank tab before awaiting (openBlobWindow) so it isn't blocked as
+// a popup, then fill it with the blob (fillBlobWindow).
 export const pdfApi = {
-  deliveryNoteUrl: (deliveryId: string, opts?: { copy?: 'original' | 'copy'; bw?: boolean }) =>
-    `${BASE_URL}/pdf/delivery-note/${deliveryId}${salesReceiptQuery(opts)}`,
-  salesReceiptUrl: (deliveryId: string, opts?: SalesReceiptOptions) =>
-    `${BASE_URL}/pdf/sales-receipt/${deliveryId}${salesReceiptQuery(opts)}`,
-  salesReceiptAttachmentUrl: (deliveryId: string, opts?: SalesReceiptOptions) =>
-    `${BASE_URL}/pdf/sales-receipt-attachment/${deliveryId}${salesReceiptQuery(opts)}`,
-
-  // POST-based routes need a real request — return a Blob for the caller to
-  // open via a blob: URL (open a blank popup before awaiting to dodge
-  // popup blockers, then set its location once the blob is ready).
-  priceChangeLetter: (input: PriceChangeLetterInput) => postForBlob('/pdf/price-change-letter', input),
-  deliveryOrder: (input: DeliveryOrderInput) => postForBlob('/pdf/delivery-order', input),
+  deliveryNote: (deliveryId: string, opts?: { copy?: 'original' | 'copy'; bw?: boolean }) =>
+    asApiCall(async () => (await docs()).deliveryNote(deliveryId, opts) as Promise<Blob>),
+  salesReceipt: (deliveryId: string, opts?: SalesReceiptOptions) =>
+    asApiCall(async () => (await docs()).salesReceipt(deliveryId, opts, false) as Promise<Blob>),
+  salesReceiptAttachment: (deliveryId: string, opts?: SalesReceiptOptions) =>
+    asApiCall(async () => (await docs()).salesReceipt(deliveryId, opts, true) as Promise<Blob>),
+  priceChangeLetter: (input: PriceChangeLetterInput) => asApiCall(async () => (await docs()).priceChangeLetter(input) as Promise<Blob>),
+  deliveryOrder: (input: DeliveryOrderInput) => asApiCall(async () => (await docs()).deliveryOrder(input) as Promise<Blob>),
 };

@@ -1,8 +1,7 @@
 import { useLocation } from 'react-router-dom';
-import { Menu, LogOut } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { ALL_NAV_ITEMS } from './navConfig';
 import { useConnectionStatus } from '../../context/ConnectionStatusContext';
-import { useAuth } from '../../context/AuthContext';
 import { fmtEthiopian } from '../../lib/ethiopianDate';
 
 function currentTitle(pathname: string): string {
@@ -10,10 +9,18 @@ function currentTitle(pathname: string): string {
   return match?.title ?? 'Tsion ERP';
 }
 
+const SYNC_LABELS = {
+  loading: { label: 'Loading', dot: 'bg-warning-text animate-pulse', title: 'Loading data from GitHub' },
+  synced: { label: 'Saved', dot: 'bg-success-text', title: 'All changes are saved to GitHub' },
+  saving: { label: 'Saving', dot: 'bg-warning-text animate-pulse', title: 'Saving to GitHub' },
+  offline: { label: 'Offline', dot: 'bg-danger-text animate-pulse', title: "Can't reach GitHub. Showing the last saved copy; changes can't be saved until you're back online." },
+  local: { label: 'This device only', dot: 'bg-warning-text', title: 'No GitHub storage configured: data is kept in this browser only' },
+} as const;
+
 export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
   const { pathname } = useLocation();
-  const { isConnected } = useConnectionStatus();
-  const { user, logout } = useAuth();
+  const { status } = useConnectionStatus();
+  const sync = SYNC_LABELS[status];
   const now = new Date();
   const gregorian = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -36,32 +43,10 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
           <div className="text-[11.5px] text-text-tertiary">{fmtEthiopian(now)}</div>
         </div>
 
-        <span
-          className="inline-flex items-center gap-1.5 text-[12px] text-text-secondary"
-          title={isConnected ? 'Connected to the server' : 'Trying to reconnect'}
-        >
-          <span className={`h-2 w-2 rounded-full ${isConnected ? 'bg-success-text' : 'bg-warning-text animate-pulse'}`} />
-          <span className="hidden sm:inline">{isConnected ? 'Online' : 'Reconnecting'}</span>
+        <span className="inline-flex items-center gap-1.5 text-[12px] text-text-secondary" title={sync.title}>
+          <span className={`h-2 w-2 rounded-full ${sync.dot}`} />
+          <span className="hidden sm:inline">{sync.label}</span>
         </span>
-
-        {user && (
-          <div className="flex items-center gap-2 pl-4 border-l border-border-tertiary">
-            <div className="h-8 w-8 rounded-full bg-brand-100 text-brand-800 flex items-center justify-center text-[12px] font-semibold shrink-0">
-              {(user.name || user.email).slice(0, 1).toUpperCase()}
-            </div>
-            <span className="hidden sm:inline text-[12.5px] text-text-secondary max-w-[140px] truncate" title={user.email}>
-              {user.name || user.email}
-            </span>
-            <button
-              onClick={() => logout()}
-              aria-label="Sign out"
-              title="Sign out"
-              className="h-8 w-8 flex items-center justify-center rounded-md text-text-tertiary hover:bg-bg-secondary hover:text-danger-text"
-            >
-              <LogOut size={15} />
-            </button>
-          </div>
-        )}
       </div>
     </header>
   );

@@ -35,7 +35,18 @@ jobs:
       - name: Build
         working-directory: frontend
         env:
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '/api' }}
+          # Data lives in db.json in a private repo, read and written straight
+          # from the browser. The token is a fine-grained PAT limited to that
+          # one repo (Contents: read & write). It ends up inside the public
+          # site's JavaScript, so anyone with the link can use it: keep it
+          # scoped to the data repo only, and rotate it if the link leaks.
+          VITE_GH_TOKEN: ${{ secrets.TSION_DATA_TOKEN }}
+          VITE_GH_REPO: ${{ vars.TSION_DATA_REPO }}
+          VITE_GH_BRANCH: ${{ vars.TSION_DATA_BRANCH || 'main' }}
+          # Seller details printed on documents (kept out of source control).
+          VITE_COMPANY_TIN: ${{ vars.COMPANY_TIN }}
+          VITE_COMPANY_VAT_NO: ${{ vars.COMPANY_VAT_NO }}
+          VITE_COMPANY_MRC: ${{ vars.COMPANY_MRC }}
         run: npm run build
 
       - name: Configure Pages

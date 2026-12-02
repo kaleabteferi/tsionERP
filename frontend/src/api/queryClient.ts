@@ -25,6 +25,5 @@ export const queryKeys = {
   salesTrend: (period: string) => ['reports', 'sales-trend', period] as const,
   company: ['meta', 'company'] as const,
   attachments: ['uploads', 'attachments'] as const,
-  me: ['auth', 'me'] as const,
   health: ['health'] as const,
 };

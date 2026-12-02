@@ -15,6 +15,7 @@ import { useToast } from '../../components/ui/Toast';
 import { fmtN } from '../../lib/money';
 import { fmtDate } from '../../lib/dates';
 import { pdfApi } from '../../api/pdf';
+import { openPdf } from '../../lib/openBlob';
 import { ApiError } from '../../api/client';
 import { DeliveryFormModal } from './DeliveryFormModal';
 import { ReportSalesModal } from './ReportSalesModal';
@@ -175,10 +176,10 @@ export function DeliveriesPage() {
                       <DropdownItem onClick={() => setReporting(d)}>
                         <ClipboardList size={14} /> Report sales
                       </DropdownItem>
-                      <DropdownItem href={pdfApi.deliveryNoteUrl(d.id)} target="_blank" rel="noreferrer">
+                      <DropdownItem onClick={() => void openPdf(() => pdfApi.deliveryNote(d.id), toast)}>
                         <FileText size={14} /> Delivery note
                       </DropdownItem>
-                      <DropdownItem href={pdfApi.salesReceiptUrl(d.id)} target="_blank" rel="noreferrer">
+                      <DropdownItem onClick={() => void openPdf(() => pdfApi.salesReceipt(d.id), toast)}>
                         <Receipt size={14} /> Sales receipt
                       </DropdownItem>
                       <DropdownDivider />

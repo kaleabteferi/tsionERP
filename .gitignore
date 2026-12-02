@@ -11,3 +11,7 @@ npm-debug.log*
 receivables-test.xlsx
 .DS_Store
 Thumbs.db
+
+# Local env overrides (may hold the GitHub data token)
+*.local
+.env*.local
